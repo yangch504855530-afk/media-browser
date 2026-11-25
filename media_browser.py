@@ -3364,445 +3364,567 @@ HTML_PAGE = r'''<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Media Browser v__APP_VERSION__</title>
-<style id="mb-critical">html,body{min-height:100%}body{background:#0a0a0a;color:#e0e0e0;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}</style>
+<style id="mb-critical">html,body{min-height:100%}body{background:#08090d;color:#eef1f8;margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}</style>
 <style>
+/* ==========================================================================
+   Media Browser Pro - Calicat Design System
+   Color palette: Obsidian Dark & Electric Blue (#08090d / #151b2a / #3b82f6)
+   ========================================================================== */
+
+:root {
+    --mb-bg-base: #08090d;
+    --mb-bg-header: #0e1017;
+    --mb-bg-subheader: #0b0d14;
+    --mb-bg-card: #151b2a;
+    --mb-bg-card-hover: #192135;
+    --mb-bg-card-selected: #18233c;
+    --mb-bg-input: #090b11;
+    --mb-bg-dropdown: #141824;
+    --mb-bg-tag: #1a1f2b;
+
+    --mb-border-subtle: #242a3a;
+    --mb-border-medium: #2d354a;
+    --mb-border-focus: #3b82f6;
+
+    --mb-text-primary: #eef1f8;
+    --mb-text-secondary: #9aa2b6;
+    --mb-text-muted: #6b7284;
+    --mb-text-dim: #4b5263;
+
+    --mb-accent-blue: #3b82f6;
+    --mb-accent-blue-hover: #2563eb;
+    --mb-accent-blue-glow: rgba(59, 130, 246, 0.22);
+    --mb-accent-blue-light: #93c5fd;
+
+    --mb-kept-bg: #0f2419;
+    --mb-kept-border: #1d4a30;
+    --mb-kept-text: #4ade80;
+
+    --mb-pending-bg: #231a10;
+    --mb-pending-border: #4a3418;
+    --mb-pending-text: #f1c274;
+
+    --mb-danger-bg: rgba(239, 68, 68, 0.16);
+    --mb-danger-text: #ef4444;
+
+    --mb-star-color: #f0b23f;
+
+    --mb-radius-sm: 4px;
+    --mb-radius-md: 8px;
+    --mb-radius-lg: 12px;
+    --mb-radius-pill: 9999px;
+
+    --mb-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Source Han Sans", "Segoe UI", Roboto, sans-serif;
+    --mb-font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+    --mb-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4);
+    --mb-shadow-card-hover: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(59, 130, 246, 0.35);
+    --mb-shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+    --mb-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Base Reset */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-    background: #0a0a0a;
-    color: #e0e0e0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding-bottom: 40px;
+    background: var(--mb-bg-base);
+    color: var(--mb-text-primary);
+    font-family: var(--mb-font-sans);
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 52px;
 }
-header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: rgba(15,15,15,0.96);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid #2a2a2a;
-    padding: 12px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-}
-.app-tabs {
-    display: inline-flex;
-    gap: 6px;
-    margin-right: 6px;
-}
-.app-tab {
-    background: #1b1b1b;
-    border: 1px solid #3a3a3a;
-    color: #aaa;
-    padding: 7px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 13px;
-}
-.app-tab.active {
-    color: #fff;
-    border-color: #0a84ff;
-    background: rgba(10,132,255,0.18);
-}
-header .brand { display: flex; flex-direction: column; gap: 4px; margin-right: auto; min-width: 0; max-width: min(560px, 58vw); }
-header h1 { font-size: 18px; color: #fff; letter-spacing: 0.5px; }
-header .scan-root-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    color: #888;
-    line-height: 1.35;
-}
-header .scan-root-row label { flex-shrink: 0; }
-header .scan-root-row.mb-scan-hidden { display: none !important; }
-header .mb-scan-root-hint {
-    font-size: 11px;
-    color: #888;
-    line-height: 1.35;
-    margin-top: 2px;
-}
-header #scanRootInput {
-    flex: 1;
-    min-width: 140px;
-    max-width: min(420px, 42vw);
-    font-family: ui-monospace, monospace;
-    font-size: 11px;
-    padding: 6px 10px;
-}
-header #scanRootPreset {
-    flex: 1;
-    min-width: 140px;
-    max-width: min(480px, 50vw);
-    font-family: ui-monospace, monospace;
-    font-size: 11px;
-    padding: 6px 10px;
-    background: #1e1e1e;
-    border: 1px solid #3a3a3a;
-    color: #eee;
-    border-radius: 6px;
-}
-header #scanRootPreset.mb-hidden { display: none !important; }
-header #scanRootPreset:not(.mb-hidden) { display: block; }
-header #scanRootPreset:focus { outline: none; border-color: #0a84ff; }
-header #applyScanRoot {
-    flex-shrink: 0;
-    font-size: 12px;
-    padding: 6px 12px;
-    border-radius: 6px;
-    border: 1px solid #0a84ff;
-    background: rgba(10, 132, 255, 0.15);
-    color: #0a84ff;
-    cursor: pointer;
-}
-header #applyScanRoot:hover { background: rgba(10, 132, 255, 0.28); }
-header #exitApp {
-    font-size: 12px;
-    padding: 6px 12px;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 69, 58, 0.45);
-    background: rgba(255, 69, 58, 0.12);
-    color: #ff6961;
-    cursor: pointer;
-    white-space: nowrap;
-}
-header #exitApp:hover { background: rgba(255, 69, 58, 0.22); }
-header .app-ver { font-size: 11px; color: #555; margin-left: 6px; font-weight: normal; }
-header input[type="text"] {
-    background: #1e1e1e;
-    border: 1px solid #3a3a3a;
-    color: #eee;
-    padding: 8px 14px;
-    border-radius: 6px;
-    width: 220px;
-    font-size: 14px;
-    transition: border-color 0.2s;
-}
-header input[type="text"]:focus { outline: none; border-color: #0a84ff; }
-header select {
-    background: #1e1e1e;
-    border: 1px solid #3a3a3a;
-    color: #eee;
-    padding: 7px 10px;
-    border-radius: 6px;
-    font-size: 13px;
-    cursor: pointer;
-}
-header select:focus { outline: none; border-color: #0a84ff; }
-.filters button {
-    background: #1e1e1e;
-    border: 1px solid #3a3a3a;
-    color: #999;
-    padding: 6px 14px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13px;
-    transition: all 0.2s;
-}
-.filters button:hover { border-color: #555; color: #ccc; }
-.filters button.active { background: #2a2a2a; color: #fff; border-color: #555; }
-.folder-nav-hint {
-    display: inline-block;
-    font-size: 11px;
-    color: #777;
-    margin-left: 8px;
-    vertical-align: middle;
-    white-space: nowrap;
-}
-.folder-nav-hint kbd {
-    display: inline-block;
-    padding: 1px 5px;
-    border: 1px solid #444;
-    border-radius: 4px;
-    background: #1a1a1a;
-    color: #bbb;
-    font-size: 10px;
-    font-family: ui-monospace, monospace;
-}
-.review-reset-all {
-    display: inline-block;
-    font-size: 12px;
-    padding: 6px 10px;
-    border-radius: 6px;
-    border: 1px solid #444;
-    background: #222;
-    color: #aaa;
-    cursor: pointer;
-}
-.review-reset-all:hover { border-color: #666; color: #ddd; }
-.mb-trash-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    padding: 6px 10px;
-    border-radius: 6px;
-    border: 1px solid #4a3a2a;
-    background: #221a12;
-    color: #ddb080;
-    cursor: pointer;
-}
-.mb-trash-btn:hover { border-color: #6a5538; color: #f0d4a8; }
-.mb-trash-badge {
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 9px;
-    background: #5c4030;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 18px;
-    text-align: center;
-}
-.mb-trash-btn[data-empty="1"] .mb-trash-badge { opacity: 0.45; }
-.mb-trash-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 350;
-    background: rgba(0,0,0,0.55);
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-}
-.mb-trash-overlay.active { display: flex; }
-.mb-trash-panel {
-    width: min(720px, 100%);
-    max-height: min(86vh, 640px);
-    background: #141414;
-    border: 1px solid #333;
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-}
-.mb-trash-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 16px;
-    border-bottom: 1px solid #2a2a2a;
-}
-.mb-trash-head h2 { font-size: 16px; font-weight: 600; color: #eee; }
-.mb-trash-head button {
-    border: none;
-    background: transparent;
-    color: #888;
-    font-size: 22px;
-    line-height: 1;
-    cursor: pointer;
-    padding: 4px 8px;
-}
-.mb-trash-head button:hover { color: #fff; }
-.mb-trash-desc {
-    padding: 10px 16px;
-    font-size: 12px;
-    color: #999;
-    line-height: 1.55;
-    border-bottom: 1px solid #222;
-}
-.mb-trash-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 16px;
-    padding: 10px 16px;
-    border-bottom: 1px solid #2a2a2a;
-    background: #111;
-}
-.mb-trash-all-lbl {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: #ccc;
-    cursor: pointer;
-    user-select: none;
-}
-.mb-trash-all-lbl input { width: 16px; height: 16px; accent-color: #0a84ff; cursor: pointer; }
-.mb-trash-toolbar #mbTrashDeleteSelected {
-    font-size: 13px;
-    padding: 7px 14px;
-    border-radius: 6px;
-    border: 1px solid #0a84ff;
-    background: #0a84ff;
-    color: #fff;
-    cursor: pointer;
-}
-.mb-trash-toolbar #mbTrashDeleteSelected:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    filter: none;
-}
-.mb-trash-sel-label { font-size: 12px; color: #777; flex: 1; min-width: 120px; }
-.mb-trash-list-wrap {
-    flex: 1;
-    overflow: auto;
-    padding: 8px 12px;
-    font-size: 12px;
-}
-.mb-trash-row {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 10px;
-    padding: 10px 8px;
-    border-bottom: 1px solid #222;
-    align-items: start;
-}
-.mb-trash-chk-lbl {
-    display: flex;
-    align-items: flex-start;
-    padding-top: 2px;
-    cursor: pointer;
-}
-.mb-trash-row-chk {
-    width: 16px;
-    height: 16px;
-    accent-color: #0a84ff;
-    cursor: pointer;
-}
-.mb-trash-path { color: #ccc; word-break: break-all; font-family: ui-monospace, monospace; font-size: 11px; }
-.mb-trash-err { color: #c98; font-size: 11px; margin-top: 4px; }
-.mb-trash-row-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-}
-.mb-trash-del-one {
-    font-size: 12px;
-    padding: 6px 12px;
-    border-radius: 6px;
-    border: 1px solid #0a84ff;
-    background: #0a84ff;
-    color: #fff;
-    cursor: pointer;
-    white-space: nowrap;
-}
-.mb-trash-del-one:hover { filter: brightness(1.08); }
-.mb-trash-dropq {
-    font-size: 11px;
-    padding: 0;
-    border: none;
-    background: transparent;
-    color: #666;
-    cursor: pointer;
-    text-decoration: underline;
-    white-space: nowrap;
-}
-.mb-trash-dropq:hover { color: #aaa; }
-.mb-trash-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 14px 16px;
-    border-top: 1px solid #2a2a2a;
-}
-.mb-trash-actions button.primary {
-    background: #0a84ff;
-    border-color: #0a84ff;
-    color: #fff;
-}
-.mb-trash-empty { color: #666; padding: 24px 12px; text-align: center; }
-.review-strip {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 8px;
-    padding: 6px 8px;
-    background: #111;
-    border-radius: 6px;
-    border: 1px solid #2a2a2a;
-}
-.review-tag {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 4px;
-}
-.review-tag.pending { background: #333; color: #aaa; }
-.review-tag.kept { background: #1e3d2a; color: #8fd9a8; }
-.review-to-pending {
-    font-size: 11px;
-    padding: 3px 10px;
-    border-radius: 4px;
-    border: 1px solid #555;
-    background: #1a1a1a;
-    color: #ccc;
-    cursor: pointer;
-}
-.review-to-pending:hover { border-color: #888; color: #fff; }
-.gallery-review-btn {
-    font-size: 11px;
-    padding: 3px 10px;
-    border-radius: 4px;
-    border: 1px solid #555;
-    background: #1a1a1a;
-    color: #ccc;
-    cursor: pointer;
-    margin-left: 10px;
-}
-.gallery-review-btn:hover { border-color: #888; color: #fff; }
-.gallery-review-btn.kept { background: #1e3d2a; border-color: #2f5e42; color: #8fd9a8; }
-.gallery-review-btn.pending { background: #333; border-color: #555; color: #aaa; }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+
+/* Progress bar */
 .progress-bar {
-    width: 100%;
-    height: 3px;
-    background: #1a1a1a;
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 101;
+    width: 100%; height: 3px; background: #141824;
+    position: fixed; top: 0; left: 0; z-index: 150;
 }
 .progress-bar .fill {
-    height: 100%;
-    background: #0a84ff;
-    width: 0%;
-    transition: width 0.4s ease;
+    height: 100%; background: var(--mb-accent-blue);
+    width: 0%; transition: width 0.4s ease;
 }
+
+/* ==========================================================================
+   Header Bar (Dual-row layout from Calicat)
+   ========================================================================== */
+header.mb-header-dual {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--mb-bg-header);
+    border-bottom: 1px solid var(--mb-border-subtle);
+    display: flex; flex-direction: column;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.mb-header-row {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%;
+}
+.mb-header-row-primary {
+    padding: 10px 24px;
+    border-bottom: 1px solid rgba(36, 42, 58, 0.6);
+    flex-wrap: wrap;
+}
+.mb-header-row-secondary {
+    padding: 8px 24px;
+    flex-wrap: wrap;
+    background: rgba(11, 13, 20, 0.7);
+    backdrop-filter: blur(12px);
+}
+
+/* Primary Row: Brand, Scan Root, Actions */
+header .brand {
+    display: flex; align-items: center; gap: 10px;
+}
+header .brand-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--mb-accent-blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff; flex-shrink: 0;
+    box-shadow: 0 2px 8px var(--mb-accent-blue-glow);
+}
+header .brand-text {
+    display: flex; align-items: center; gap: 6px;
+}
+header h1 {
+    font-size: 15px; font-weight: 600; color: #fff;
+    letter-spacing: 0.3px; margin: 0;
+}
+header .app-ver {
+    font-size: 10px; font-weight: 500;
+    background: #16203a; border: 1px solid #26304a; color: #7fa4e8;
+    padding: 2px 6px; border-radius: 4px; font-family: var(--mb-font-mono);
+}
+
+.mb-header-divider {
+    width: 1px; height: 22px; background: #232838; margin: 0 4px;
+}
+
+/* Scan Root Row */
+header .scan-root-row {
+    display: flex; align-items: center; gap: 8px;
+}
+header .scan-root-label {
+    font-size: 11px; color: var(--mb-text-muted); white-space: nowrap;
+}
+header .scan-input-wrap {
+    position: relative; display: flex; align-items: center;
+}
+header .scan-input-icon {
+    position: absolute; left: 10px; font-size: 13px; color: var(--mb-text-dim); pointer-events: none;
+}
+header #scanRootInput {
+    background: var(--mb-bg-input);
+    border: 1px solid var(--mb-border-subtle);
+    color: #b8c0d2; font-family: var(--mb-font-mono);
+    font-size: 11px; height: 32px; width: min(320px, 32vw);
+    padding: 0 10px 0 30px; border-radius: 8px;
+    transition: var(--mb-transition);
+}
+header #scanRootInput:focus {
+    outline: none; border-color: var(--mb-accent-blue);
+    box-shadow: 0 0 0 2px var(--mb-accent-blue-glow);
+}
+header #scanRootPreset {
+    background: var(--mb-bg-dropdown);
+    border: 1px solid var(--mb-border-subtle);
+    color: var(--mb-text-secondary);
+    height: 32px; font-size: 11px; padding: 0 10px;
+    border-radius: 8px; cursor: pointer;
+}
+header #scanRootPreset.mb-hidden { display: none !important; }
+header #scanRootPreset:focus { outline: none; border-color: var(--mb-accent-blue); }
+
+header #applyScanRoot {
+    background: var(--mb-accent-blue);
+    border: 1px solid var(--mb-accent-blue);
+    color: #fff; font-size: 11px; font-weight: 500;
+    height: 32px; padding: 0 14px; border-radius: 8px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    box-shadow: 0 2px 8px var(--mb-accent-blue-glow);
+    transition: var(--mb-transition);
+}
+header #applyScanRoot:hover {
+    background: var(--mb-accent-blue-hover);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+/* Header Right Actions */
+.mb-header-actions-right {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+}
+.mb-batch-pill {
+    background: #111f33; border: 1px solid #1e3a5c; color: var(--mb-accent-blue-light);
+    border-radius: 8px; padding: 4px 10px; font-size: 11px;
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    transition: var(--mb-transition);
+}
+.mb-batch-pill:hover { border-color: #3b82f6; }
+.pill-divider { color: #233c5e; margin: 0 2px; }
+
+header .mb-trash-btn {
+    background: #171b26; border: 1px solid #262c3c; color: #a8b0c2;
+    border-radius: 8px; height: 30px; padding: 0 10px; font-size: 11px;
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    transition: var(--mb-transition);
+}
+header .mb-trash-btn:hover { border-color: #3d465e; color: #fff; }
+header .mb-trash-badge {
+    min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+    background: #ef4444; color: #fff; font-size: 10px; font-weight: 600;
+    line-height: 16px; text-align: center;
+}
+header .mb-trash-btn[data-empty="1"] .mb-trash-badge { opacity: 0.45; background: #3a4154; }
+
+header .mb-exit-btn, header #exitApp {
+    background: transparent; border: 1px solid #2a3142; color: #a8b0c2;
+    border-radius: 8px; height: 30px; padding: 0 10px; font-size: 11px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: var(--mb-transition);
+}
+header .mb-exit-btn:hover, header #exitApp:hover {
+    border-color: rgba(239, 68, 68, 0.4); color: #f87171;
+    background: rgba(239, 68, 68, 0.08);
+}
+
+/* Secondary Row: Tabs, Search, Filters */
+.app-tabs {
+    display: inline-flex; gap: 4px; background: var(--mb-bg-input);
+    border: 1px solid var(--mb-border-subtle); border-radius: 8px; padding: 3px;
+}
+.app-tab {
+    background: transparent; border: none; color: var(--mb-text-muted);
+    font-size: 11px; border-radius: 6px; padding: 5px 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; font-weight: 500;
+    transition: var(--mb-transition);
+}
+.app-tab:hover { color: #fff; }
+.app-tab.active {
+    background: #1b2436; color: #dbeafe;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+
+/* Search bar with ⌘K badge */
+.search-wrap {
+    position: relative; display: flex; align-items: center;
+}
+.search-icon {
+    position: absolute; left: 10px; font-size: 12px; color: var(--mb-text-dim); pointer-events: none;
+}
+header #search {
+    background: var(--mb-bg-input); border: 1px solid var(--mb-border-subtle);
+    color: var(--mb-text-primary); border-radius: 8px; height: 32px; width: 260px;
+    padding: 0 42px 0 32px; font-size: 11px; transition: var(--mb-transition);
+}
+header #search:focus {
+    outline: none; border-color: var(--mb-accent-blue);
+    box-shadow: 0 0 0 2px var(--mb-accent-blue-glow); width: 300px;
+}
+.search-kbd {
+    position: absolute; right: 8px; font-size: 10px;
+    background: #191f2e; border: 1px solid #2d364a; color: var(--mb-text-dim);
+    border-radius: 4px; padding: 1px 4px; pointer-events: none;
+}
+
+/* Sort dropdown */
+.sort-wrap {
+    display: flex; align-items: center; gap: 4px;
+}
+header #sortSelect {
+    background: var(--mb-bg-dropdown); border: 1px solid var(--mb-border-subtle);
+    color: var(--mb-text-secondary); border-radius: 8px; height: 32px;
+    padding: 0 10px; font-size: 11px; cursor: pointer; transition: var(--mb-transition);
+}
+header #sortSelect:focus { outline: none; border-color: var(--mb-accent-blue); }
+
+/* Filter Pills */
+.filters {
+    display: flex; align-items: center; gap: 6px;
+}
+.filters button {
+    background: var(--mb-bg-dropdown); border: 1px solid var(--mb-border-subtle);
+    color: var(--mb-text-secondary); border-radius: 14px; height: 28px;
+    padding: 0 12px; font-size: 11px; cursor: pointer; display: inline-flex;
+    align-items: center; transition: var(--mb-transition);
+}
+.filters button:hover { border-color: #3d465e; color: #fff; }
+.filters button.active {
+    background: var(--mb-accent-blue); border-color: var(--mb-accent-blue);
+    color: #fff; font-weight: 500; box-shadow: 0 2px 8px var(--mb-accent-blue-glow);
+}
+.filters button[data-filter="pending"]::before {
+    content: ""; display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; background: #f59e0b; margin-right: 6px;
+}
+.filters button[data-filter="kept"]::before {
+    content: ""; display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; background: #22c55e; margin-right: 6px;
+}
+
+.header-right-extras {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+}
+.folder-nav-hint {
+    font-size: 11px; color: var(--mb-text-muted);
+}
+.folder-nav-hint kbd {
+    background: #1a1f2c; border: 1px solid #2a3346; color: #9aa2b6;
+    border-radius: 4px; padding: 1px 5px; font-size: 10px;
+}
+.review-reset-all {
+    background: #171b26; border: 1px solid #262c3c; color: #a8b0c2;
+    border-radius: 6px; font-size: 11px; padding: 4px 8px; cursor: pointer;
+}
+.review-reset-all:hover { border-color: #3d465e; color: #fff; }
+
+/* ==========================================================================
+   Subheader Bar (Breadcrumbs & View mode from Calicat)
+   ========================================================================== */
+.mb-subheader-bar {
+    background: var(--mb-bg-subheader);
+    border-bottom: 1px solid #1a202e;
+    padding: 8px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.mb-subheader-left {
+    display: flex; align-items: center; gap: 8px; font-size: 11px;
+}
+.sub-folder-icon { color: var(--mb-accent-blue); font-size: 13px; }
+.mb-breadcrumb-path { font-weight: 500; color: var(--mb-text-primary); }
+.mb-breadcrumb-sep { color: var(--mb-text-dim); }
+.mb-stats-summary { color: var(--mb-text-secondary); }
+.sync-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.25);
+    color: #4ade80; border-radius: 10px; padding: 2px 8px; font-size: 10px; margin-left: 6px;
+}
+.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+.dot-success { background: #22c55e; }
+
+.mb-subheader-right .view-controls {
+    display: flex; align-items: center; gap: 8px;
+}
+.view-density-label { font-size: 11px; color: var(--mb-text-muted); }
+.view-mode-btn {
+    background: var(--mb-bg-dropdown); border: 1px solid var(--mb-border-subtle);
+    color: var(--mb-text-muted); border-radius: 6px; width: 26px; height: 24px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px;
+}
+.view-mode-btn.active {
+    background: #1b2436; color: var(--mb-accent-blue-light); border-color: var(--mb-accent-blue);
+}
+
+/* ==========================================================================
+   Work Cards Grid & Calicat Work Card Component
+   ========================================================================== */
+.mb-review-shell { width: 100%; }
+.mb-review-layout { display: flex; width: 100%; }
+.mb-works-column { flex: 1; min-width: 0; }
+
 #container {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+    gap: 16px;
+    padding: 20px 24px 60px;
     max-width: 100%;
 }
-.empty-hint {
-    max-width: 720px;
-    margin: 32px auto 48px;
-    padding: 28px 32px;
-    background: #141414;
-    border: 1px solid #2a2a2a;
-    border-radius: 12px;
-    color: #bbb;
-    font-size: 14px;
-    line-height: 1.65;
+
+.work-card {
+    background: var(--mb-bg-card);
+    border: 1px solid var(--mb-border-subtle);
+    border-radius: var(--mb-radius-lg);
+    padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+    position: relative;
+    transition: var(--mb-transition);
+    box-shadow: var(--mb-shadow-card);
 }
-.empty-hint h2 {
-    font-size: 17px;
-    color: #eee;
-    margin-bottom: 12px;
-    font-weight: 600;
+.work-card:hover {
+    border-color: rgba(59, 130, 246, 0.45);
+    transform: translateY(-3px);
+    box-shadow: var(--mb-shadow-card-hover);
+    background: var(--mb-bg-card-hover);
 }
-.empty-hint.empty-error { border-color: #5a2a2a; background: #1a1010; }
-.empty-hint.empty-error h2 { color: #ff8a8a; }
-.empty-hint ul { margin: 12px 0 12px 20px; color: #999; }
-.empty-hint code { font-size: 12px; background: #1a1a1a; padding: 2px 6px; border-radius: 4px; color: #ccc; }
-.empty-hint .cta-row { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.empty-hint button {
-    background: #0a84ff;
-    border: none;
-    color: #fff;
-    padding: 8px 16px;
+.work-card.selected {
+    border-color: var(--mb-accent-blue);
+    box-shadow: 0 0 0 1px var(--mb-accent-blue), 0 8px 24px rgba(59, 130, 246, 0.25);
+    background: var(--mb-bg-card-selected);
+}
+
+/* Card 5-Frame Preview Strip */
+.card-preview-strip {
+    position: relative;
+    background: #08090d;
     border-radius: 8px;
-    font-size: 13px;
-    cursor: pointer;
+    padding: 3px;
+    overflow: hidden;
 }
-.empty-hint button.secondary { background: #2a2a2a; color: #ddd; }
+.card-thumbs-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    border-radius: 5px;
+    overflow: hidden;
+}
+.card-thumb {
+    aspect-ratio: 16/10;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    background: #10131c;
+}
+.card-thumb img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    transition: transform 0.25s ease;
+}
+.card-thumb:hover img {
+    transform: scale(1.08);
+}
+.card-thumb .loader {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, #10131c 25%, #181d2b 50%, #10131c 75%);
+    background-size: 200% 100%; animation: shimmer 1.2s infinite; z-index: 1;
+}
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+.card-thumb img.loaded ~ .loader { display: none; }
+
+/* Floating Capsules on Preview Strip */
+.preview-capsule-bar {
+    position: absolute; bottom: 6px; right: 6px;
+    display: flex; align-items: center; gap: 4px; pointer-events: none;
+}
+.preview-capsule {
+    background: rgba(14, 18, 28, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #c3cadb; font-size: 10px; font-family: var(--mb-font-mono);
+    padding: 2px 6px; border-radius: 4px; line-height: 1.2;
+}
+
+/* Card Title Row */
+.card-title-row {
+    display: flex; align-items: center; gap: 8px; margin-top: 4px;
+}
+.card-chk {
+    width: 15px; height: 15px; accent-color: var(--mb-accent-blue);
+    cursor: pointer; border-radius: 4px; flex-shrink: 0;
+}
+.card-title {
+    flex: 1; font-size: 12px; font-weight: 500; color: var(--mb-text-primary);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+}
+.card-title:hover { color: #60a5fa; }
+
+/* Review Status Strip (Kept / Pending) */
+.review-strip {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.review-tag {
+    font-size: 10px; font-weight: 600; padding: 2px 7px;
+    border-radius: 4px; line-height: 1.2;
+}
+.review-tag.kept {
+    background: var(--mb-kept-bg); color: var(--mb-kept-text);
+    border: 1px solid var(--mb-kept-border);
+}
+.review-tag.pending {
+    background: var(--mb-pending-bg); color: var(--mb-pending-text);
+    border: 1px solid var(--mb-pending-border);
+}
+.review-to-pending {
+    font-size: 10px; padding: 2px 6px; border-radius: 4px;
+    border: 1px solid var(--mb-border-subtle); background: #1a1f2b;
+    color: var(--mb-text-secondary); cursor: pointer;
+}
+.review-to-pending:hover { border-color: #3d465e; color: #fff; }
+
+/* Tech Tags Row */
+.card-tech-row {
+    display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 2px;
+}
+.tech-pill {
+    background: var(--mb-bg-tag);
+    border: 1px solid var(--mb-border-subtle);
+    color: var(--mb-text-secondary);
+    font-size: 10px; font-family: var(--mb-font-mono);
+    padding: 1px 5px; border-radius: 4px; line-height: 1.3;
+}
+
+/* Card Bottom Row: Stars, Count, More */
+.card-bottom-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 4px; padding-top: 6px;
+    border-top: 1px solid rgba(38, 45, 61, 0.45);
+}
+.star-rating {
+    display: flex; align-items: center; gap: 2px;
+    color: var(--mb-star-color); font-size: 12px; cursor: pointer;
+    user-select: none;
+}
+.star-rating .star { opacity: 0.35; transition: opacity 0.15s; }
+.star-rating .star.filled { opacity: 1; }
+.star-rating:hover .star { opacity: 0.6; }
+.star-rating:hover .star:hover, .star-rating:hover .star:hover ~ .star { opacity: 0.35; }
+
+.card-file-count {
+    font-size: 10px; color: var(--mb-text-dim);
+    display: inline-flex; align-items: center; gap: 3px;
+}
+.card-more-btn {
+    background: var(--mb-bg-tag); border: none; color: var(--mb-text-muted);
+    border-radius: 4px; width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 13px; transition: var(--mb-transition);
+}
+.card-more-btn:hover { background: #262e40; color: #fff; }
+
+/* Status Toast & Back To Top */
+#status {
+    position: fixed; bottom: 44px; right: 16px;
+    background: rgba(14, 18, 28, 0.95); backdrop-filter: blur(12px);
+    border: 1px solid var(--mb-border-subtle); border-radius: 8px;
+    padding: 8px 14px; font-size: 11px; color: var(--mb-text-secondary);
+    z-index: 90; pointer-events: none;
+}
+#backToTop {
+    position: fixed; bottom: 84px; right: 16px; width: 36px; height: 36px;
+    border-radius: 50%; background: #1a202e; border: 1px solid var(--mb-border-subtle);
+    color: #fff; font-size: 16px; cursor: pointer; display: none;
+    align-items: center; justify-content: center; z-index: 99;
+}
+#backToTop.show { display: flex; }
+
+/* ==========================================================================
+   Footer Status Bar (from Calicat design)
+   ========================================================================== */
+.mb-footer-status {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 32px;
+    background: #090b11; border-top: 1px solid var(--mb-border-subtle);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; font-size: 11px; color: var(--mb-text-dim); z-index: 95;
+}
+.footer-left, .footer-right { display: flex; align-items: center; gap: 6px; }
+.f-divider { color: #212636; }
+.f-stat b { color: var(--mb-text-secondary); font-weight: 500; }
+.f-shortcuts kbd {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--mb-text-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 3px;
+    padding: 1px 4px;
+    font-size: 10px;
+    font-family: var(--mb-font-mono);
+}
 .analysis-panel {
     display: none;
     max-width: 1120px;
@@ -3853,7 +3975,7 @@ header select:focus { outline: none; border-color: #0a84ff; }
     font-size: 12px;
 }
 .analysis-table th, .analysis-table td {
-    border-bottom: 1px solid #2a2a2a;
+    border-bottom: 1px solid var(--mb-border-subtle);
     padding: 8px 6px;
     text-align: left;
     vertical-align: top;
@@ -3882,14 +4004,15 @@ header select:focus { outline: none; border-color: #0a84ff; }
 .work-card {
     width: 100%;
     max-width: 100%;
-    background: #141414;
-    border-radius: 12px;
+    background: var(--mb-bg-card);
+    border-radius: var(--mb-radius-lg);
     overflow: hidden;
-    border: 1px solid #222;
-    transition: border-color 0.2s, transform 0.15s;
+    border: 1px solid var(--mb-border-subtle);
+    box-shadow: var(--mb-shadow-md);
+    transition: var(--mb-transition);
     position: relative;
 }
-.work-card:hover { border-color: #3a3a3a; transform: translateY(-1px); }
+.work-card:hover { border-color: rgba(59, 130, 246, 0.35); transform: translateY(-3px); box-shadow: var(--mb-shadow-lg); }
 .work-card .chk {
     position: absolute;
     top: 8px;
@@ -3911,7 +4034,7 @@ header select:focus { outline: none; border-color: #0a84ff; }
     display: flex;
     align-items: stretch;
     gap: 4px;
-    background: #0a0a0a;
+    background: var(--mb-bg-base); -webkit-font-smoothing: antialiased;
     border-radius: 4px;
     overflow: hidden;
 }
@@ -3965,9 +4088,13 @@ header select:focus { outline: none; border-color: #0a84ff; }
     position: absolute;
     bottom: 5px;
     right: 5px;
-    background: rgba(0,0,0,0.75);
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.12);
     color: #fff;
     font-size: 11px;
+    font-family: var(--mb-font-mono);
     padding: 2px 6px;
     border-radius: 4px;
     pointer-events: none;
@@ -4001,7 +4128,7 @@ header select:focus { outline: none; border-color: #0a84ff; }
 .image-row {
     display: flex;
     gap: 4px;
-    background: #0a0a0a;
+    background: var(--mb-bg-base); -webkit-font-smoothing: antialiased;
     border-radius: 4px;
     overflow: hidden;
     padding: 4px;
@@ -4062,7 +4189,7 @@ header select:focus { outline: none; border-color: #0a84ff; }
 }
 .info .title {
     font-size: 13px;
-    color: #e0e0e0;
+    color: var(--mb-text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -4470,13 +4597,13 @@ body.batch-open #backToTop.show { bottom: 118px; }
 }
 .mb-card-ctx button {
     display: block; width: 100%; text-align: left; padding: 10px 16px; border: none; background: transparent;
-    color: #e0e0e0; font-size: 14px; cursor: pointer;
+    color: var(--mb-text-primary); font-size: 14px; cursor: pointer;
 }
 .mb-card-ctx button:hover { background: #2a2a2a; }
 .mb-mobile-tabbar {
     display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
     height: calc(52px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: rgba(14,14,14,0.96); border-top: 1px solid #2a2a2a; backdrop-filter: blur(12px);
+    background: rgba(14,14,14,0.96); border-top: 1px solid #2a2a2a; backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
     justify-content: space-around; align-items: center;
 }
 .mb-mobile-tabbar button {
@@ -4593,46 +4720,115 @@ body.batch-open #backToTop.show { bottom: 118px; }
 </head>
 <body>
 <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
-<header id="headerBar">
-    <div class="brand">
-        <h1>📁 Media Browser <span class="app-ver">v__APP_VERSION__</span></h1>
+
+<header id="headerBar" class="mb-header-dual">
+    <!-- 导航栏第一行：系统与路径流 -->
+    <div class="mb-header-row mb-header-row-primary">
+        <div class="brand">
+            <div class="brand-icon" aria-hidden="true">📁</div>
+            <div class="brand-text">
+                <h1>Media Browser</h1>
+                <span class="app-ver">v__APP_VERSION__</span>
+            </div>
+        </div>
+
+        <div class="mb-header-divider" aria-hidden="true"></div>
+
         <div class="scan-root-row" id="scanRootRow" title="可填写本机任意目录；无需重启。启动默认仍可由 MB_ROOT_DIR 决定。">
-            <label for="scanRootInput" id="scanRootLabel">扫描根目录</label>
-            <input type="text" id="scanRootInput" value="__MB_ROOT_DIR__" spellcheck="false" autocomplete="off" title="NAS 请先用 Finder（⌘K）挂载，再填 /Volumes/共享名/子路径；不要填 smb:// 地址" placeholder="/Volumes/你的NAS/文件夹" />
+            <label for="scanRootInput" id="scanRootLabel" class="scan-root-label">扫描根目录</label>
+            <div class="scan-input-wrap">
+                <span class="scan-input-icon" aria-hidden="true">📁</span>
+                <input type="text" id="scanRootInput" value="__MB_ROOT_DIR__" spellcheck="false" autocomplete="off" title="NAS 请先用 Finder（⌘K）挂载，再填 /Volumes/共享名/子路径；不要填 smb:// 地址" placeholder="/Volumes/你的NAS/文件夹" />
+            </div>
             <select id="scanRootPreset" class="mb-hidden" aria-hidden="true" title="在 docker-compose 配置的媒体库之间切换"></select>
-            <button type="button" id="applyScanRoot">应用并扫描</button>
+            <button type="button" id="applyScanRoot" class="btn-primary-glow">
+                <span class="btn-icon" aria-hidden="true">↻</span> 应用并扫描
+            </button>
+        </div>
+
+        <div class="mb-header-actions-right">
+            <div id="headerBatchPill" class="mb-batch-pill" style="display:none;" onclick="showBatchBarFromHeader()">
+                <span class="pill-icon" aria-hidden="true">☑</span>
+                <span class="pill-text">已选 <b id="headerBatchCount">0</b> 项</span>
+                <span class="pill-divider" aria-hidden="true">|</span>
+                <span class="pill-action">批量保留 &gt;</span>
+            </div>
+            <button type="button" id="mbTrashBtn" class="mb-trash-btn" data-empty="1" title="删除失败时暂存于此，便于对指定文件再次删除">
+                <span class="trash-icon" aria-hidden="true">🗑</span> 废纸篓 <span id="mbTrashCount" class="mb-trash-badge">0</span>
+            </button>
+            <button type="button" id="exitApp" class="mb-exit-btn" title="停止本地服务并退出 Media Browser（终端模式将返回提示符）">
+                <span class="exit-icon" aria-hidden="true">⏻</span> 退出应用
+            </button>
+        </div>
+
+        <div id="mbMobileBar" class="mb-mobile-bar" aria-hidden="true">
+            <button type="button" id="mbMobileSearchBtn" title="搜索">搜索</button>
+            <button type="button" id="mbMobileFilterBtn">筛选</button>
+            <button type="button" id="mbMobileTrashBtn">废纸篓</button>
+            <span id="mbMobileStatus" class="mb-mobile-status"></span>
         </div>
     </div>
-    <div class="app-tabs" aria-label="一级菜单">
-        <button type="button" id="tabReview" class="app-tab active">视频审阅</button>
-        <button type="button" id="tabAnalysis" class="app-tab">视频分析任务</button>
-    </div>
-    <input type="text" id="search" placeholder="搜索作品或文件名..." autocomplete="off">
-    <select id="sortSelect">
-        <option value="name">按名称</option>
-        <option value="files">按文件数</option>
-        <option value="size">按大小</option>
-        <option value="duration">按时长</option>
-        <option value="mtime">按修改时间</option>
-    </select>
-    <div class="filters">
-        <button class="active" data-filter="all">全部</button>
-        <button data-filter="video">有视频</button>
-        <button data-filter="image">有图片</button>
-        <button data-filter="pending" title="尚未标记为保留的作品">待审阅</button>
-        <button data-filter="kept" title="即卡片上标记为「保留」的作品">已审阅</button>
-    </div>
-    <span class="folder-nav-hint" title="「视频审阅」页、焦点不在输入框内；画廊打开时切作品；Windows 为 Ctrl+← / Ctrl+→">作品：<kbd>⌘←</kbd> 上一个 · <kbd>⌘→</kbd> 下一个（画廊内切作品；列表内滚卡片）</span>
-    <button type="button" id="resetAllReviewTags" class="review-reset-all" title="将所有作品的待审/保留标记清空为「待审」">标记全重置</button>
-    <button type="button" id="mbTrashBtn" class="mb-trash-btn" data-empty="1" title="删除失败时暂存于此，便于对指定文件再次删除">废纸篓 <span id="mbTrashCount" class="mb-trash-badge">0</span></button>
-    <button type="button" id="exitApp" title="停止本地服务并退出 Media Browser（终端模式将返回提示符）">退出应用</button>
-    <div id="mbMobileBar" class="mb-mobile-bar" aria-hidden="true">
-        <button type="button" id="mbMobileSearchBtn" title="搜索">搜索</button>
-        <button type="button" id="mbMobileFilterBtn">筛选</button>
-        <button type="button" id="mbMobileTrashBtn">废纸篓</button>
-        <span id="mbMobileStatus" class="mb-mobile-status"></span>
+
+    <!-- 导航栏第二行：检索与过滤流 -->
+    <div class="mb-header-row mb-header-row-secondary">
+        <div class="app-tabs" aria-label="一级菜单">
+            <button type="button" id="tabReview" class="app-tab active">
+                <span class="tab-icon" aria-hidden="true">🎬</span> 视频审阅
+            </button>
+            <button type="button" id="tabAnalysis" class="app-tab">
+                <span class="tab-icon" aria-hidden="true">🧠</span> 视频分析任务
+            </button>
+        </div>
+
+        <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="search" placeholder="搜索作品名、文件、标签…" autocomplete="off">
+            <kbd class="search-kbd" title="快捷键 ⌘K 或 / 激活搜索">⌘K</kbd>
+        </div>
+
+        <div class="sort-wrap">
+            <span class="sort-icon" aria-hidden="true">↕</span>
+            <select id="sortSelect" title="排序方式">
+                <option value="name">按名称</option>
+                <option value="files">按文件数</option>
+                <option value="size">按大小</option>
+                <option value="duration">按时长</option>
+                <option value="mtime">按修改时间</option>
+            </select>
+        </div>
+
+        <div class="filters">
+            <button class="active" data-filter="all">全部</button>
+            <button data-filter="video">有视频</button>
+            <button data-filter="image">有图片</button>
+            <button data-filter="pending" title="尚未标记为保留的作品">待审阅</button>
+            <button data-filter="kept" title="即卡片上标记为「保留」的作品">已审阅</button>
+        </div>
+
+        <div class="header-right-extras">
+            <span class="folder-nav-hint" title="「视频审阅」页、焦点不在输入框内；画廊打开时切作品；Windows 为 Ctrl+← / Ctrl+→">作品：<kbd>⌘←</kbd> 上一个 · <kbd>⌘→</kbd> 下一个</span>
+            <button type="button" id="resetAllReviewTags" class="review-reset-all" title="将所有作品的待审/保留标记清空为「待审」">标记全重置</button>
+        </div>
     </div>
 </header>
+
+<!-- 子导航栏：路径面包屑与视图控制器 -->
+<div id="mbSubHeader" class="mb-subheader-bar">
+    <div class="mb-subheader-left">
+        <span class="sub-folder-icon" aria-hidden="true">📁</span>
+        <span id="mbBreadcrumbRoot" class="mb-breadcrumb-path">__MB_ROOT_DIR__</span>
+        <span class="mb-breadcrumb-sep">&gt;</span>
+        <span id="mbStatsSummary" class="mb-stats-summary">正在扫描作品...</span>
+        <span class="sync-badge"><span class="dot dot-success"></span>索引已同步</span>
+    </div>
+    <div class="mb-subheader-right">
+        <div class="view-controls">
+            <span class="view-density-label">每行 5 个</span>
+            <button type="button" class="view-mode-btn active" title="栅格视图">☷</button>
+            <button type="button" class="view-mode-btn" title="列表视图">☰</button>
+        </div>
+    </div>
+</div>
 
 <div id="mbMobileDrawer" class="mb-mobile-drawer" aria-hidden="true">
     <div class="mb-mobile-drawer-sheet" role="dialog" aria-labelledby="mbMobileDrawerTitle">
@@ -4729,13 +4925,13 @@ body.batch-open #backToTop.show { bottom: 118px; }
 
 <div id="reviewShell" class="mb-review-shell">
 <div class="mb-review-layout" id="reviewLayout">
-<aside id="worksColumn" class="mb-works-column">
+<main id="worksColumn" class="mb-works-column">
 <button type="button" id="worksColToggle" class="mb-works-col-toggle" aria-expanded="true" title="折叠/展开作品列表">⟨</button>
 <div id="container"></div>
 <div id="emptyHint" class="empty-hint" style="display:none;" aria-live="polite"></div>
 <div id="status">准备扫描...</div>
 <button type="button" id="mbContinueReview" class="mb-continue-review mb-hidden" title="从上次审阅位置继续">继续审阅</button>
-</aside>
+</main>
 <div id="reviewSecondary" class="mb-review-secondary" aria-hidden="true">
 <div class="mb-review-secondary-card">
 <div class="mb-hint-title">布局说明</div>
@@ -4802,7 +4998,7 @@ body.batch-open #backToTop.show { bottom: 118px; }
             <div class="modal-nav next" onclick="navigate(1)">&#10095;</div>
             <div id="modalMedia"></div>
             <div class="file-info" id="modalFileInfo"></div>
-            <div class="shortcut-hint" id="shortcutHint">← → 翻页 · ESC 关闭 · 空格 播放/暂停 · ⌘I 删当前 · ⌘⇧I 删本作品 · ⌘← / ⌘→ 上/下一作品（列表与画廊）</div>
+            <div class="shortcut-hint" id="shortcutHint">← → 翻页 · ESC 关闭 · 空格 播放/暂停 · 1-5 评分(0清除) · Del / ⌘I 删当前 · ⇧Del / ⌘⇧I 删本作品 · ⌘← / ⌘→ 上/下一作品</div>
         </div>
         <div class="modal-sidebar" id="modalSidebar">
             <div class="modal-sidebar-top">
@@ -4823,6 +5019,26 @@ body.batch-open #backToTop.show { bottom: 118px; }
         <button type="button" id="mbGalNext" title="下一个">▶</button>
     </nav>
 </div>
+
+<!-- 底部固定系统指标状态栏 -->
+<footer id="mbFooterBar" class="mb-footer-status">
+    <div class="footer-left">
+        <span class="f-stat"><span class="f-icon">📊</span> 索引文件 <b id="statTotalFiles">-</b></span>
+        <span class="f-divider">·</span>
+        <span class="f-stat"><span class="f-icon">🎬</span> 视频 <b id="statTotalVideos">-</b></span>
+        <span class="f-divider">·</span>
+        <span class="f-stat"><span class="f-icon">🖼</span> 图片 <b id="statTotalImages">-</b></span>
+        <span class="f-divider">·</span>
+        <span class="f-stat"><span class="f-icon">💾</span> 缩略图缓存 <b id="statCacheUsage">--</b></span>
+    </div>
+    <div class="footer-right">
+        <span class="f-stat f-shortcuts"><kbd>1-5</kbd> 评分 · <kbd>Del</kbd> 删除 · <kbd>⌘K</kbd> 搜索</span>
+        <span class="f-divider">·</span>
+        <span class="f-stat">上次完整扫描 <span id="statLastScan">就绪</span></span>
+        <span class="f-divider">·</span>
+        <span class="f-engine"><span class="dot dot-success"></span> 索引引擎: FFmpeg · 4线程</span>
+    </div>
+</footer>
 
 <script>
 const THUMB_COUNT = __THUMB_COUNT__;
@@ -5841,6 +6057,12 @@ function updateBatchBar() {
     const show = selectedIds.size > 0;
     batchBar.classList.toggle('show', show);
     document.body.classList.toggle('batch-open', show);
+    const headerBatchPill = document.getElementById('headerBatchPill');
+    const headerBatchCount = document.getElementById('headerBatchCount');
+    if (headerBatchPill && headerBatchCount) {
+        headerBatchCount.textContent = selectedIds.size;
+        headerBatchPill.style.display = show ? 'inline-flex' : 'none';
+    }
 }
 function toggleSelect(workId, el) {
     if (selectedIds.has(workId)) { selectedIds.delete(workId); el.checked = false; }
@@ -6152,74 +6374,189 @@ function setupGalleryVideoPinch() {
     }, { passive: true });
 }
 
+
+// ==================== Calicat 星级评分与组件辅助 ====================
+function getWorkRating(workId) {
+    try {
+        const val = localStorage.getItem('mb_rating_' + workId);
+        return val ? parseInt(val, 10) : 0;
+    } catch (e) {
+        return 0;
+    }
+}
+
+function setWorkRating(workId, rating) {
+    try {
+        if (rating <= 0) {
+            localStorage.removeItem('mb_rating_' + workId);
+        } else {
+            localStorage.setItem('mb_rating_' + workId, String(rating));
+        }
+    } catch (e) {}
+    const card = document.querySelector('.work-card[data-id="' + CSS.escape(workId) + '"]');
+    if (card) {
+        const starsWrap = card.querySelector('.star-rating');
+        if (starsWrap) starsWrap.innerHTML = buildStarsHtml(workId, rating);
+    }
+    const galWrap = document.getElementById('galleryStarsWrap');
+    if (galWrap && typeof galleryState !== 'undefined' && galleryState && galleryState.workId === workId) {
+        galWrap.innerHTML = buildStarsHtml(workId, rating);
+    }
+}
+
+function buildStarsHtml(workId, rating) {
+    const r = rating !== undefined ? rating : getWorkRating(workId);
+    let html = '';
+    const encId = encodeURIComponent(workId || '');
+    for (let s = 1; s <= 5; s++) {
+        const filled = s <= r ? ' filled' : '';
+        const nextR = s === r ? 0 : s;
+        html += '<span class="star' + filled + '" data-star="' + s + '" title="' + s + '星" onclick="event.stopPropagation(); setWorkRating(decodeURIComponent(\'' + encId + '\'), ' + nextR + ')">★</span>';
+    }
+    return html;
+}
+
+function showBatchBarFromHeader() {
+    if (batchBar) batchBar.classList.add('show');
+}
+
 function createWorkCard(work, virtualIndex) {
     const div = document.createElement('div');
-    div.className = 'work-card';
+    const isSelected = selectedIds.has(work.id);
+    div.className = 'work-card' + (isSelected ? ' selected' : '');
     div.dataset.id = work.id;
     if (virtualIndex !== undefined && virtualIndex !== null) div.dataset.vi = String(virtualIndex);
+    div.addEventListener('mouseenter', () => { window._hoveredWorkId = work.id; });
+    div.addEventListener('mouseleave', () => { if (window._hoveredWorkId === work.id) window._hoveredWorkId = null; });
 
-    const chk = document.createElement('input');
-    chk.type = 'checkbox';
-    chk.className = 'chk';
-    chk.checked = selectedIds.has(work.id);
-    chk.onclick = (e) => { e.stopPropagation(); toggleSelect(work.id, chk); };
-    div.appendChild(chk);
+    // Main item info for badges and tags
+    let mainItem = (work.items && work.items.find(it => it.type === 'video')) || (work.items && work.items[0]) || {};
+    let durationText = '';
+    if (mainItem.duration) durationText = fmtDuration(mainItem.duration);
+    else if (work.main_duration) durationText = fmtDuration(work.main_duration);
 
-    let contentHtml = '<div class="work-content">';
-    for (let i = 0; i < work.items.length; i++) {
-        const it = work.items[i];
-        if (it.type === 'video') {
-            const dur = it.duration ? fmtDuration(it.duration) : '';
-            contentHtml += `<div class="video-row">`;
-            contentHtml += `<div class="video-info">
-                <div class="vname">${escapeHtml(it.name)}</div>
-                <div class="vdur">▶ ${dur} · ${fmtSize(it.size)}</div>
-            </div>`;
-            contentHtml += `<div class="thumb-strip">`;
-            const tlist = it.thumbs || [];
-            for (let j = 0; j < tlist.length; j++) {
+    let resolutionText = '';
+    let resLabel = '';
+    if (mainItem.width && mainItem.height) {
+        resolutionText = mainItem.width + '×' + mainItem.height;
+        if (mainItem.width >= 3840 || mainItem.height >= 2160) resLabel = '4K';
+        else if (mainItem.width >= 2560 || mainItem.height >= 1440) resLabel = '2K';
+        else if (mainItem.width >= 1920 || mainItem.height >= 1080) resLabel = '1080P';
+        else if (mainItem.width >= 1280 || mainItem.height >= 720) resLabel = '720P';
+    }
+
+    let codecLabel = '';
+    if (mainItem.codec) {
+        const c = String(mainItem.codec).toUpperCase();
+        if (c.indexOf('HEVC') !== -1 || c.indexOf('H265') !== -1) codecLabel = 'H.265';
+        else if (c.indexOf('H264') !== -1 || c.indexOf('AVC') !== -1) codecLabel = 'H.264';
+        else if (c.indexOf('PRORES') !== -1) codecLabel = 'ProRes';
+        else codecLabel = c;
+    }
+
+    let fpsLabel = mainItem.fps ? (Math.round(mainItem.fps) + 'fps') : '';
+    let bitrateLabel = '';
+    if (mainItem.bitrate) {
+        const mbps = (mainItem.bitrate / 1000000).toFixed(1);
+        bitrateLabel = mbps + 'Mbps';
+    } else if (work.total_size) {
+        bitrateLabel = fmtSize(work.total_size);
+    }
+
+    // 1. Preview strip with 5 frames
+    let previewHtml = '<div class="card-preview-strip"><div class="card-thumbs-grid thumb-strip">';
+    let thumbsFound = 0;
+    if (work.items) {
+        for (let i = 0; i < work.items.length && thumbsFound < 5; i++) {
+            const it = work.items[i];
+            const tlist = it.type === 'video' ? (it.thumbs || []) : [it.thumb];
+            for (let j = 0; j < tlist.length && thumbsFound < 5; j++) {
                 const url = buildThumbUrl(tlist[j]);
                 const isPh = url === '';
                 const lazyAttr = url && !isPh
-                    ? ` class="mb-lazy" data-src="${url.replace(/"/g, '&quot;')}" src="${MB_LAZY_PLACEHOLDER}"`
-                    : ` src="${url}"`;
-                contentHtml += `<div class="thumb" data-item-idx="${i}" data-thumb-idx="${j}">
-                    <img${lazyAttr} alt="" draggable="false" onload="this.classList.add('loaded')" onerror="this.classList.add('loaded'); this.style.opacity='0.3';">
-                    <div class="loader"></div>
-                    ${isPh ? '<div class="ph-icon">❓</div>' : ''}
-                </div>`;
+                    ? ' class="mb-lazy" data-src="' + url.replace(/"/g, '&quot;') + '" src="' + MB_LAZY_PLACEHOLDER + '"'
+                    : ' src="' + url + '"';
+                previewHtml += '<div class="card-thumb thumb" data-item-idx="' + i + '" data-thumb-idx="' + j + '">';
+                previewHtml += '<img' + lazyAttr + ' alt="" draggable="false" onload="this.classList.add(\'loaded\')" onerror="this.classList.add(\'loaded\'); this.style.opacity=\'0.3\';">';
+                previewHtml += '<div class="loader"></div>';
+                if (isPh) previewHtml += '<div class="ph-icon">❓</div>';
+                previewHtml += '</div>';
+                thumbsFound++;
             }
-            contentHtml += `</div></div>`;
-        } else {
-            const url = buildThumbUrl(it.thumb);
-            const lazyAttr = url
-                ? ` class="mb-lazy" data-src="${url.replace(/"/g, '&quot;')}" src="${MB_LAZY_PLACEHOLDER}"`
-                : ` src=""`;
-            contentHtml += `<div class="image-row" data-item-idx="${i}">
-                <img${lazyAttr} alt="" draggable="false" onload="this.classList.add('loaded')" onerror="this.classList.add('loaded'); this.style.opacity='0.3';">
-            </div>`;
         }
     }
-    contentHtml += '</div>';
+    while (thumbsFound < 5) {
+        previewHtml += '<div class="card-thumb thumb ph"><div class="loader" style="display:none"></div></div>';
+        thumbsFound++;
+    }
+    previewHtml += '</div>';
 
+    // Capsules on preview
+    previewHtml += '<div class="preview-capsule-bar">';
+    if (durationText) {
+        previewHtml += '<span class="preview-capsule dur-capsule">⏱ ' + escapeHtml(durationText) + '</span>';
+    }
+    if (resolutionText) {
+        previewHtml += '<span class="preview-capsule res-capsule">' + escapeHtml(resolutionText) + '</span>';
+    }
+    previewHtml += '</div></div>';
+
+    // 2. Title row
     const title = escapeHtml(work.name);
-    const durText = work.main_duration ? `⏱ ${fmtDuration(work.main_duration)} · ` : '';
-    const meta = `${durText}${work.video_count}视频 · ${work.image_count}图片 · ${fmtSize(work.total_size)}`;
-
-    const info = document.createElement('div');
-    info.className = 'info';
     const reviewTop = buildReviewStripHtml(work.id);
-    info.innerHTML = reviewTop + `<div class="title-row">
-        <div class="title" title="${title}" onclick="event.stopPropagation(); openGallery(${JSON.stringify(work.id)}, 0, -1)">${title}</div>
-    </div>
-    <div class="meta">${meta}</div>`;
+    let titleRowHtml = '<div class="card-title-row">';
+    titleRowHtml += '<input type="checkbox" class="chk card-chk" ' + (isSelected ? 'checked' : '') + '>';
+    titleRowHtml += '<div class="card-title" title="' + title + '">' + title + '</div>';
+    titleRowHtml += reviewTop;
+    titleRowHtml += '</div>';
 
-    const wrap = document.createElement('div');
-    wrap.innerHTML = contentHtml;
-    while (wrap.firstChild) div.appendChild(wrap.firstChild);
-    div.appendChild(info);
+    // 3. Tech tags row
+    let techRowHtml = '<div class="card-tech-row">';
+    if (resLabel) techRowHtml += '<span class="tech-pill">' + escapeHtml(resLabel) + '</span>';
+    if (codecLabel) techRowHtml += '<span class="tech-pill">' + escapeHtml(codecLabel) + '</span>';
+    if (fpsLabel) techRowHtml += '<span class="tech-pill">' + escapeHtml(fpsLabel) + '</span>';
+    if (bitrateLabel) techRowHtml += '<span class="tech-pill">' + escapeHtml(bitrateLabel) + '</span>';
+    techRowHtml += '</div>';
 
-    div.querySelectorAll('.thumb-strip .thumb').forEach((el) => {
+    // 4. Card bottom row: stars, count, more
+    const starsHtml = buildStarsHtml(work.id);
+    const fileCount = (work.items && work.items.length) || (work.video_count + work.image_count);
+    let bottomRowHtml = '<div class="card-bottom-row">';
+    bottomRowHtml += '<div class="star-rating" title="打分">' + starsHtml + '</div>';
+    bottomRowHtml += '<div class="card-file-count" title="文件数">📄 ' + fileCount + ' files</div>';
+    bottomRowHtml += '<button type="button" class="card-more-btn" title="更多操作">⋮</button>';
+    bottomRowHtml += '</div>';
+
+    div.innerHTML = previewHtml + titleRowHtml + techRowHtml + bottomRowHtml;
+
+    // Event listeners
+    const chk = div.querySelector('.chk');
+    if (chk) {
+        chk.onclick = (e) => {
+            e.stopPropagation();
+            toggleSelect(work.id, chk);
+            div.classList.toggle('selected', chk.checked);
+        };
+    }
+
+    const titleEl = div.querySelector('.card-title');
+    if (titleEl) {
+        titleEl.onclick = (e) => {
+            e.stopPropagation();
+            openGallery(work.id, 0, -1);
+        };
+    }
+
+    const moreBtn = div.querySelector('.card-more-btn');
+    if (moreBtn) {
+        moreBtn.onclick = (e) => {
+            e.stopPropagation();
+            const r = moreBtn.getBoundingClientRect();
+            openCardCtx(work, r.left, r.bottom + 4);
+        };
+    }
+
+    div.querySelectorAll('.thumb-strip .thumb:not(.ph)').forEach((el) => {
         el.addEventListener('click', (e) => {
             e.stopPropagation();
             const ii = parseInt(el.getAttribute('data-item-idx'), 10);
@@ -6228,24 +6565,15 @@ function createWorkCard(work, virtualIndex) {
             openGallery(work.id, ii, jj);
         });
     });
-    div.querySelectorAll('.image-row').forEach((el) => {
-        el.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const ii = parseInt(el.getAttribute('data-item-idx'), 10);
-            if (Number.isNaN(ii)) return;
-            openGallery(work.id, ii, -1);
-        });
-    });
 
     div.addEventListener('click', (e) => {
-        if (e.target.closest('.chk') || e.target.closest('.title') || e.target.closest('.thumb') || e.target.closest('.image-row') || e.target.closest('.review-strip')) return;
+        if (e.target.closest('.chk') || e.target.closest('.card-title') || e.target.closest('.thumb') || e.target.closest('.review-strip') || e.target.closest('.star-rating') || e.target.closest('.card-more-btn')) return;
         openGallery(work.id, 0, -1);
     });
 
     attachCardLongPress(div, work);
     return div;
 }
-
 function getFilteredSortedWorks() {
     const q = searchInput.value.trim().toLowerCase();
     let list = allWorks.filter(w => workMatchesFilter(w, filterType) && workMatchesSearch(w, q));
@@ -6334,6 +6662,27 @@ function sortAndRenderAll() {
         }
     }
     refreshEmptyHint(list.length);
+    // 更新 Calicat 风格子标题统计与底部指标
+    const subStats = document.getElementById('mbStatsSummary');
+    if (subStats) {
+        let fCount = 0;
+        for (const w of allWorks) fCount += (w.items ? w.items.length : 0);
+        subStats.textContent = allWorks.length + ' 个作品文件夹 / ' + fCount.toLocaleString() + ' 个文件';
+    }
+    const fTotalFiles = document.getElementById('statTotalFiles');
+    const fTotalVideos = document.getElementById('statTotalVideos');
+    const fTotalImages = document.getElementById('statTotalImages');
+    if (fTotalFiles) {
+        let vCount = 0, iCount = 0, fCount = 0;
+        for (const w of allWorks) {
+            vCount += (w.video_count || 0);
+            iCount += (w.image_count || 0);
+            fCount += (w.items ? w.items.length : 0);
+        }
+        fTotalFiles.textContent = fCount.toLocaleString();
+        if (fTotalVideos) fTotalVideos.textContent = vCount.toLocaleString();
+        if (fTotalImages) fTotalImages.textContent = iCount.toLocaleString();
+    }
     mbSyncMobileStatusText();
     if (list.length > MB_V_THRESHOLD) {
         mbVirtual.active = true;
@@ -6536,6 +6885,27 @@ async function poll() {
                     ? ('扫描完成，显示 ' + list.length + ' / 共 ' + allWorks.length + ' 个作品')
                     : ('扫描完成，共 ' + allWorks.length + ' 个作品');
                 refreshEmptyHint(list.length);
+    // 更新 Calicat 风格子标题统计与底部指标
+    const subStats = document.getElementById('mbStatsSummary');
+    if (subStats) {
+        let fCount = 0;
+        for (const w of allWorks) fCount += (w.items ? w.items.length : 0);
+        subStats.textContent = allWorks.length + ' 个作品文件夹 / ' + fCount.toLocaleString() + ' 个文件';
+    }
+    const fTotalFiles = document.getElementById('statTotalFiles');
+    const fTotalVideos = document.getElementById('statTotalVideos');
+    const fTotalImages = document.getElementById('statTotalImages');
+    if (fTotalFiles) {
+        let vCount = 0, iCount = 0, fCount = 0;
+        for (const w of allWorks) {
+            vCount += (w.video_count || 0);
+            iCount += (w.image_count || 0);
+            fCount += (w.items ? w.items.length : 0);
+        }
+        fTotalFiles.textContent = fCount.toLocaleString();
+        if (fTotalVideos) fTotalVideos.textContent = vCount.toLocaleString();
+        if (fTotalImages) fTotalImages.textContent = iCount.toLocaleString();
+    }
             }
             mbRefreshTrashBadge(false);
         } else {
@@ -6641,17 +7011,18 @@ function renderGallery() {
     const codec = item.codec ? `${item.codec.toUpperCase()} · ` : '';
     const bitrate = item.bitrate ? `${(item.bitrate / 1000000).toFixed(1)}Mbps · ` : '';
     const fps = item.fps ? `${item.fps}fps · ` : '';
-    const delBtn = `<span onclick="event.stopPropagation(); deleteCurrentItem();" style="cursor:pointer;color:#ff4444;margin-left:12px;font-size:12px;" title="删除当前：⌘I / Ctrl+I">🗑 删除</span>`;
-    const delWorkBtn = `<span onclick="event.stopPropagation(); deleteCurrentWork();" style="cursor:pointer;color:#ff6666;margin-left:10px;font-size:12px;" title="删除本作品全部媒体：⌘⇧I / Ctrl+Shift+I">🗑 删本作品</span>`;
+    const delBtn = `<span onclick="event.stopPropagation(); deleteCurrentItem();" style="cursor:pointer;color:#ff4444;margin-left:12px;font-size:12px;" title="删除当前：Del / ⌘I">🗑 删除</span>`;
+    const delWorkBtn = `<span onclick="event.stopPropagation(); deleteCurrentWork();" style="cursor:pointer;color:#ff6666;margin-left:10px;font-size:12px;" title="删除本作品全部媒体：⇧Del / ⌘⇧I">🗑 删本作品</span>`;
     const reviewBtn = `<button type="button" id="galleryReviewBtn" class="gallery-review-btn" data-work-id="${escapeHtml(work.id)}">标记</button>`;
-    infoDiv.innerHTML = `${res}${codec}${bitrate}${fps}${dur}${escapeHtml(item.name)} · ${fmtSize(item.size)}${delBtn}${delWorkBtn}${reviewBtn}`;
+    const starsHtml = `<span id="galleryStarsWrap" class="star-rating" style="margin-left:14px;vertical-align:middle;display:inline-flex;" title="打分快捷键：数字 1-5（0 清除）">${buildStarsHtml(work.id)}</span>`;
+    infoDiv.innerHTML = `${res}${codec}${bitrate}${fps}${dur}${escapeHtml(item.name)} · ${fmtSize(item.size)}${starsHtml}${delBtn}${delWorkBtn}${reviewBtn}`;
     updateGalleryReviewBtn(work.id);
     const sh = document.getElementById('shortcutHint');
     if (sh) {
         if (item.type === 'video') {
-            sh.textContent = '← → 快退/快进5s · Shift+←→ 翻文件（末档再→ 进下一作品）· ⌘←⌘→ 切作品 · J/L 退/进10s · 空格/K 播放 · F 全屏 · M 静音 · ↑↓ 音量 · ,/. 逐帧 · ESC 关闭 · ⌘I 删当前 · ⌘⇧I 删本作品';
+            sh.textContent = '← → 快退/快进5s · Shift+←→ 翻文件（末档再→ 进下一作品）· ⌘←⌘→ 切作品 · J/L 退/进10s · 空格/K 播放 · 1-5 评分(0清除) · Del/⌘I 删当前 · ⇧Del/⌘⇧I 删作品 · F 全屏 · ESC 关闭';
         } else {
-            sh.textContent = '← → 翻图片（末张再→ 进下一作品首张）· ⌘←⌘→ 切作品 · 滚轮缩放 · 拖拽平移 · 双击还原 · ESC 关闭 · ⌘I 删当前 · ⌘⇧I 删本作品';
+            sh.textContent = '← → 翻图片（末张再→ 进下一作品首张）· ⌘←⌘→ 切作品 · 滚轮缩放 · 双击还原 · 1-5 评分(0清除) · Del/⌘I 删当前 · ⇧Del/⌘⇧I 删作品 · ESC 关闭';
         }
     }
     sidebarTitle.textContent = work.name;
@@ -7029,28 +7400,54 @@ document.addEventListener('keydown', (e) => {
     }
     const modal = document.getElementById('modal');
     if (!modal || !modal.classList.contains('active')) {
+        const el = e.target;
+        if (el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]')) {
+            return;
+        }
+        // 列表视图：鼠标悬停在卡片上时按 1-5 / 0 快速打分
+        if (window._hoveredWorkId && e.key >= '0' && e.key <= '5' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            e.preventDefault();
+            setWorkRating(window._hoveredWorkId, parseInt(e.key, 10));
+            return;
+        }
         if (typeof activeTab !== 'undefined' && activeTab === 'review') {
-            const el = e.target;
-            if (el && el.closest && !el.closest('input, textarea, select, [contenteditable="true"]')) {
-                handleReviewListFolderNavKeys(e);
-            }
+            handleReviewListFolderNavKeys(e);
         }
         return;
     }
     const v = document.getElementById('galleryVideo');
     const img = document.getElementById('galleryImage');
 
-    // 全局
+    // 全局（画廊打开时）
     if (e.key === 'Escape') { closeModal(); return; }
-    if ((e.key === 'i' || e.key === 'I') && (e.metaKey || e.ctrlKey) && e.shiftKey) {
+
+    // 删除快捷键：支持 ⌘I / Ctrl+I 与 Delete / Backspace 单键
+    if ((e.key === 'i' || e.key === 'I') && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        deleteCurrentWork();
+        if (e.shiftKey) deleteCurrentWork();
+        else deleteCurrentItem();
         return;
     }
-    if ((e.key === 'i' || e.key === 'I') && (e.metaKey || e.ctrlKey) && !e.shiftKey) {
-        e.preventDefault();
-        deleteCurrentItem();
-        return;
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+        const el = e.target;
+        if (!el || !el.closest || !el.closest('input, textarea, select, [contenteditable="true"]')) {
+            e.preventDefault();
+            if (e.shiftKey) deleteCurrentWork();
+            else deleteCurrentItem();
+            return;
+        }
+    }
+
+    // 打分快捷键：数字键 1-5 打分，0 清除打分
+    if (e.key >= '0' && e.key <= '5' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const el = e.target;
+        if (!el || !el.closest || !el.closest('input, textarea, select, [contenteditable="true"]')) {
+            e.preventDefault();
+            if (typeof galleryState !== 'undefined' && galleryState && galleryState.workId) {
+                setWorkRating(galleryState.workId, parseInt(e.key, 10));
+            }
+            return;
+        }
     }
     // ⌘/Ctrl + 左右：切换作品（不进视频快进/图片翻张）
     if ((e.metaKey || e.ctrlKey) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
@@ -7478,10 +7875,20 @@ async function mbApplyScanRootSwitch() {
 
 mbLoadReviewState();
 poll();
+
+// ⌘K 聚焦搜索
+window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (searchInput) {
+            searchInput.focus();
+            searchInput.select();
+        }
+    }
+});
 </script>
 </body>
-</html>
-'''
+</html>'''
 
 
 

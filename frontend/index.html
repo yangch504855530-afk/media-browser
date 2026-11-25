@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media Browser v__APP_VERSION__</title>
+<style id="mb-critical">html,body{min-height:100%}body{background:#08090d;color:#eef1f8;margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}</style>
+<style>
+/* __INLINE_CSS__ */
+</style>
+</head>
+<body>
+<div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+
+<header id="headerBar" class="mb-header-dual">
+    <!-- 导航栏第一行：系统与路径流 -->
+    <div class="mb-header-row mb-header-row-primary">
+        <div class="brand">
+            <div class="brand-icon" aria-hidden="true">📁</div>
+            <div class="brand-text">
+                <h1>Media Browser</h1>
+                <span class="app-ver">v__APP_VERSION__</span>
+            </div>
+        </div>
+
+        <div class="mb-header-divider" aria-hidden="true"></div>
+
+        <div class="scan-root-row" id="scanRootRow" title="可填写本机任意目录；无需重启。启动默认仍可由 MB_ROOT_DIR 决定。">
+            <label for="scanRootInput" id="scanRootLabel" class="scan-root-label">扫描根目录</label>
+            <div class="scan-input-wrap">
+                <span class="scan-input-icon" aria-hidden="true">📁</span>
+                <input type="text" id="scanRootInput" value="__MB_ROOT_DIR__" spellcheck="false" autocomplete="off" title="NAS 请先用 Finder（⌘K）挂载，再填 /Volumes/共享名/子路径；不要填 smb:// 地址" placeholder="/Volumes/你的NAS/文件夹" />
+            </div>
+            <select id="scanRootPreset" class="mb-hidden" aria-hidden="true" title="在 docker-compose 配置的媒体库之间切换"></select>
+            <button type="button" id="applyScanRoot" class="btn-primary-glow">
+                <span class="btn-icon" aria-hidden="true">↻</span> 应用并扫描
+            </button>
+        </div>
+
+        <div class="mb-header-actions-right">
+            <div id="headerBatchPill" class="mb-batch-pill" style="display:none;" onclick="showBatchBarFromHeader()">
+                <span class="pill-icon" aria-hidden="true">☑</span>
+                <span class="pill-text">已选 <b id="headerBatchCount">0</b> 项</span>
+                <span class="pill-divider" aria-hidden="true">|</span>
+                <span class="pill-action">批量保留 &gt;</span>
+            </div>
+            <button type="button" id="mbTrashBtn" class="mb-trash-btn" data-empty="1" title="删除失败时暂存于此，便于对指定文件再次删除">
+                <span class="trash-icon" aria-hidden="true">🗑</span> 废纸篓 <span id="mbTrashCount" class="mb-trash-badge">0</span>
+            </button>
+            <button type="button" id="exitApp" class="mb-exit-btn" title="停止本地服务并退出 Media Browser（终端模式将返回提示符）">
+                <span class="exit-icon" aria-hidden="true">⏻</span> 退出应用
+            </button>
+        </div>
+
+        <div id="mbMobileBar" class="mb-mobile-bar" aria-hidden="true">
+            <button type="button" id="mbMobileSearchBtn" title="搜索">搜索</button>
+            <button type="button" id="mbMobileFilterBtn">筛选</button>
+            <button type="button" id="mbMobileTrashBtn">废纸篓</button>
+            <span id="mbMobileStatus" class="mb-mobile-status"></span>
+        </div>
+    </div>
+
+    <!-- 导航栏第二行：检索与过滤流 -->
+    <div class="mb-header-row mb-header-row-secondary">
+        <div class="app-tabs" aria-label="一级菜单">
+            <button type="button" id="tabReview" class="app-tab active">
+                <span class="tab-icon" aria-hidden="true">🎬</span> 视频审阅
+            </button>
+            <button type="button" id="tabAnalysis" class="app-tab">
+                <span class="tab-icon" aria-hidden="true">🧠</span> 视频分析任务
+            </button>
+        </div>
+
+        <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="search" placeholder="搜索作品名、文件、标签…" autocomplete="off">
+            <kbd class="search-kbd" title="快捷键 ⌘K 或 / 激活搜索">⌘K</kbd>
+        </div>
+
+        <div class="sort-wrap">
+            <span class="sort-icon" aria-hidden="true">↕</span>
+            <select id="sortSelect" title="排序方式">
+                <option value="name">按名称</option>
+                <option value="files">按文件数</option>
+                <option value="size">按大小</option>
+                <option value="duration">按时长</option>
+                <option value="mtime">按修改时间</option>
+            </select>
+        </div>
+
+        <div class="filters">
+            <button class="active" data-filter="all">全部</button>
+            <button data-filter="video">有视频</button>
+            <button data-filter="image">有图片</button>
+            <button data-filter="pending" title="尚未标记为保留的作品">待审阅</button>
+            <button data-filter="kept" title="即卡片上标记为「保留」的作品">已审阅</button>
+        </div>
+
+        <div class="header-right-extras">
+            <span class="folder-nav-hint" title="「视频审阅」页、焦点不在输入框内；画廊打开时切作品；Windows 为 Ctrl+← / Ctrl+→">作品：<kbd>⌘←</kbd> 上一个 · <kbd>⌘→</kbd> 下一个</span>
+            <button type="button" id="resetAllReviewTags" class="review-reset-all" title="将所有作品的待审/保留标记清空为「待审」">标记全重置</button>
+        </div>
+    </div>
+</header>
+
+<!-- 子导航栏：路径面包屑与视图控制器 -->
+<div id="mbSubHeader" class="mb-subheader-bar">
+    <div class="mb-subheader-left">
+        <span class="sub-folder-icon" aria-hidden="true">📁</span>
+        <span id="mbBreadcrumbRoot" class="mb-breadcrumb-path">__MB_ROOT_DIR__</span>
+        <span class="mb-breadcrumb-sep">&gt;</span>
+        <span id="mbStatsSummary" class="mb-stats-summary">正在扫描作品...</span>
+        <span class="sync-badge"><span class="dot dot-success"></span>索引已同步</span>
+    </div>
+    <div class="mb-subheader-right">
+        <div class="view-controls">
+            <span class="view-density-label">每行 5 个</span>
+            <button type="button" class="view-mode-btn active" title="栅格视图">☷</button>
+            <button type="button" class="view-mode-btn" title="列表视图">☰</button>
+        </div>
+    </div>
+</div>
+
+<div id="mbMobileDrawer" class="mb-mobile-drawer" aria-hidden="true">
+    <div class="mb-mobile-drawer-sheet" role="dialog" aria-labelledby="mbMobileDrawerTitle">
+        <div class="mb-mobile-drawer-head">
+            <h3 id="mbMobileDrawerTitle">筛选与更多</h3>
+            <button type="button" class="mb-mobile-drawer-close" id="mbMobileDrawerClose" aria-label="关闭">&times;</button>
+        </div>
+        <label for="sortSelectDrawer">排序</label>
+        <select id="sortSelectDrawer">
+            <option value="name">按名称</option>
+            <option value="files">按文件数</option>
+            <option value="size">按大小</option>
+            <option value="duration">按时长</option>
+            <option value="mtime">按修改时间</option>
+        </select>
+        <label>筛选</label>
+        <div class="filters mb-drawer-filters">
+            <button class="active" data-filter="all">全部</button>
+            <button data-filter="video">有视频</button>
+            <button data-filter="image">有图片</button>
+            <button data-filter="pending" title="尚未标记为保留的作品">待审阅</button>
+            <button data-filter="kept" title="即卡片上标记为「保留」的作品">已审阅</button>
+        </div>
+        <div id="mbDrawerScanRootBlock" class="mb-drawer-scan-root" style="display:none">
+            <label for="scanRootPresetDrawer">媒体库</label>
+            <select id="scanRootPresetDrawer"></select>
+            <button type="button" id="applyScanRootDrawer" class="primary" style="margin-top:8px;width:100%">切换并扫描</button>
+        </div>
+        <div class="mb-mobile-drawer-actions">
+            <button type="button" id="mbDrawerResetReview">标记全重置</button>
+            <button type="button" id="mbDrawerExit">退出应用</button>
+        </div>
+    </div>
+</div>
+
+<section id="analysisPanel" class="analysis-panel" aria-live="polite">
+    <div class="analysis-card">
+        <h3>视频分析任务</h3>
+        <div class="analysis-row">
+            <input type="text" id="taskNameInput" placeholder="任务名称（例如：2024冰岛批次）" autocomplete="off">
+            <button type="button" class="primary" id="createTaskBtn">用当前勾选创建任务</button>
+            <button type="button" id="refreshTasksBtn">刷新任务列表</button>
+        </div>
+        <div class="analysis-note">
+            <b>推荐流程：</b>本机运行 Ollama 并拉取视觉模型（如 <code>ollama pull llava</code>）→ 创建任务 → 点「AI分析」（默认 <code>http://127.0.0.1:11434</code>，可用 <code>MB_OLLAMA_HOST</code> / <code>MB_OLLAMA_MODEL</code> 配置）→ 在下方表格核对时间/地点/事件与标签、修改短语 → 勾选「准确」并保存 → 再点「预览」「执行」重命名。<br>
+            若未跑 AI，仍可用文件夹路径的启发式命名生成预览。<br>
+            <b>范围规则：</b>仅同目录改名，禁止跨目录移动；执行前预览并生成映射备份；文件名末尾自动追加序号。
+        </div>
+    </div>
+    <div class="analysis-card">
+        <table class="analysis-table">
+            <thead>
+                <tr><th>任务</th><th>状态</th><th>文件数</th><th>映射</th><th>操作</th></tr>
+            </thead>
+            <tbody id="analysisTaskRows">
+                <tr><td colspan="5" style="color:#777;">暂无任务</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="analysis-card" id="insightCard">
+        <h3>AI 标签核对（确认后再重命名）</h3>
+        <div class="analysis-row" style="flex-wrap:wrap;gap:8px;">
+            <span id="insightTaskLabel" class="analysis-note">先点某一行的「标签」打开此表，或创建任务后点「AI分析」。</span>
+            <button type="button" id="loadInsightBtn">刷新本表</button>
+            <button type="button" class="primary" id="saveConfirmBtn">保存确认</button>
+        </div>
+        <div id="analyzeProgress" class="analysis-note" style="display:none;margin-top:6px;"></div>
+        <div class="analysis-note" style="margin-top:4px;color:#888;font-size:12px;">提示：点「AI分析」会自动切到本页；左侧列为<strong>视频缩略图</strong>（点击在新标签页播放），请对照画面核对标签与短语。若启动失败，请先在本机运行 <code>ollama serve</code>。</div>
+        <div id="insightTableWrap" style="overflow:auto;max-height:460px;margin-top:8px;"></div>
+    </div>
+    <div class="analysis-card">
+        <h3>预览（最近一次）</h3>
+        <div id="analysisPreview" class="analysis-note">尚未生成预览。</div>
+    </div>
+    <div class="analysis-card">
+        <h3>效果打分（人工认可率 + Top-K 命中率）</h3>
+        <div class="analysis-note" style="margin-bottom:8px;">
+            怎么打分（简单版）：<br>
+            1) 先在下拉里选一个任务；<br>
+            2) 人工复核总数 = 你实际检查了多少条，人工认可数 = 其中你认可的条数；<br>
+            3) Top-K 总样本/命中数按同一批样本填写，点“保存评测”即可。
+        </div>
+        <div class="analysis-row">
+            <select id="evalTaskSelect" title="请选择任务"></select>
+            <input type="number" id="evalReviewedInput" min="0" placeholder="人工复核总数">
+            <input type="number" id="evalApprovedInput" min="0" placeholder="人工认可数">
+            <input type="number" id="evalTopkTotalInput" min="0" placeholder="Top-K 总样本">
+            <input type="number" id="evalTopkHitInput" min="0" placeholder="Top-K 命中数">
+            <button type="button" class="primary" id="saveEvalBtn">保存评测</button>
+        </div>
+        <div id="evalResult" class="analysis-note">还没有保存打分。</div>
+    </div>
+</section>
+
+<div id="reviewShell" class="mb-review-shell">
+<div class="mb-review-layout" id="reviewLayout">
+<main id="worksColumn" class="mb-works-column">
+<button type="button" id="worksColToggle" class="mb-works-col-toggle" aria-expanded="true" title="折叠/展开作品列表">⟨</button>
+<div id="container"></div>
+<div id="emptyHint" class="empty-hint" style="display:none;" aria-live="polite"></div>
+<div id="status">准备扫描...</div>
+<button type="button" id="mbContinueReview" class="mb-continue-review mb-hidden" title="从上次审阅位置继续">继续审阅</button>
+</main>
+<div id="reviewSecondary" class="mb-review-secondary" aria-hidden="true">
+<div class="mb-review-secondary-card">
+<div class="mb-hint-title">布局说明</div>
+<p>桌面：左侧作品列表与右侧提示栏分栏。平板：点 ⟨ 可折叠左侧列表。手机：底部「作品 / 画廊 / 更多」；画廊底栏可删当前/删作品、保留；横划切文件，长横划切作品；双指捏合缩放。</p>
+</div>
+</div>
+</div>
+</div>
+
+<nav id="mobileTabbar" class="mb-mobile-tabbar" aria-label="底部导航">
+<button type="button" data-mtab="works" class="active">作品</button>
+<button type="button" data-mtab="gallery">画廊</button>
+<button type="button" data-mtab="more">更多</button>
+</nav>
+
+<div id="cardCtxMenu" class="mb-card-ctx" role="menu" aria-hidden="true">
+<button type="button" role="menuitem" data-ctx-act="open">打开画廊</button>
+<button type="button" role="menuitem" data-ctx-act="finder">在 Finder 中打开</button>
+<button type="button" role="menuitem" data-ctx-act="rename">重命名说明</button>
+<button type="button" role="menuitem" data-ctx-act="rescan">重新扫描标签</button>
+<button type="button" role="menuitem" data-ctx-act="delete">删除作品内全部文件…</button>
+</div>
+
+<script type="text/plain" id="mbDeferredCss">.mb-review-secondary{content-visibility:auto}.analysis-panel .analysis-table{content-visibility:auto}</script>
+
+<button id="backToTop" onclick="scrollToTop()" title="返回顶部">↑</button>
+
+<!-- 批量操作栏 -->
+<div id="batchBar">
+    <span class="batch-info"><b id="batchCount">0</b> 个已勾选 <span class="batch-hint">· 可批量改「保留/待审」或在 Finder 中打开所在文件夹</span></span>
+    <button onclick="selectAllVisible()">全选当前列表</button>
+    <button onclick="clearSelection()">取消勾选</button>
+    <button class="primary" onclick="batchMarkReview('kept')">标为保留</button>
+    <button onclick="batchMarkReview('pending')">标为待审</button>
+    <button onclick="batchOpenFinder()">在 Finder 中打开</button>
+</div>
+
+<div id="mbTrashOverlay" class="mb-trash-overlay" aria-hidden="true">
+    <div class="mb-trash-panel" role="dialog" aria-labelledby="mbTrashTitle">
+        <div class="mb-trash-head">
+            <h2 id="mbTrashTitle">废纸篓（待删文件）</h2>
+            <button type="button" id="mbTrashClose" aria-label="关闭">&times;</button>
+        </div>
+        <p class="mb-trash-desc">以下路径曾因权限、磁盘只读、文件被占用等原因<strong>删除失败</strong>，已自动记入本队列。你要做的仍是<strong>删除这些指定文件</strong>：可勾选多项后点「删除所选」，或逐条点「删除此文件」，或在本机解除占用后点「全部再次删除」。若你已在访达中手动删掉文件，对应行会在刷新后自动消失；只有当你<strong>不想</strong>再尝试删除某条时，才用该行「移出队列」。</p>
+        <div class="mb-trash-toolbar">
+            <label class="mb-trash-all-lbl"><input type="checkbox" id="mbTrashSelectAll" title="全选当前列表"> 全选</label>
+            <button type="button" id="mbTrashDeleteSelected" disabled>删除所选</button>
+            <span id="mbTrashSelectedLabel" class="mb-trash-sel-label" aria-live="polite"></span>
+        </div>
+        <div id="mbTrashListWrap" class="mb-trash-list-wrap"></div>
+        <div class="mb-trash-actions">
+            <button type="button" class="primary" id="mbTrashRetryAll">全部再次删除</button>
+        </div>
+    </div>
+</div>
+
+<!-- 画廊模态框 -->
+<div class="modal" id="modal">
+    <div class="modal-body">
+        <div class="modal-main" id="modalMain">
+            <div class="modal-close" onclick="closeModal()">&times;</div>
+            <div class="modal-fs" onclick="toggleGalleryFullscreen()" title="全屏">⛶</div>
+            <div class="modal-nav prev" onclick="navigate(-1)">&#10094;</div>
+            <div class="modal-nav next" onclick="navigate(1)">&#10095;</div>
+            <div id="modalMedia"></div>
+            <div class="file-info" id="modalFileInfo"></div>
+            <div class="shortcut-hint" id="shortcutHint">← → 翻页 · ESC 关闭 · 空格 播放/暂停 · 1-5 评分(0清除) · Del / ⌘I 删当前 · ⇧Del / ⌘⇧I 删本作品 · ⌘← / ⌘→ 上/下一作品</div>
+        </div>
+        <div class="modal-sidebar" id="modalSidebar">
+            <div class="modal-sidebar-top">
+                <h3 id="sidebarTitle">作品文件</h3>
+                <div id="sidebarThumbDock" class="sidebar-thumb-dock" aria-label="当前视频帧缩略图"></div>
+            </div>
+            <div class="modal-sidebar-scroll" id="sidebarFileScroll">
+                <div id="fileList" class="file-list"></div>
+            </div>
+        </div>
+    </div>
+    <nav id="mbGalleryBar" class="mb-gallery-bar" aria-label="画廊操作">
+        <button type="button" id="mbGalClose" title="关闭">关闭</button>
+        <button type="button" id="mbGalPrev" title="上一个">◀</button>
+        <button type="button" id="mbGalReview" class="mb-primary">保留</button>
+        <button type="button" id="mbGalDelete" class="mb-danger">删除</button>
+        <button type="button" id="mbGalDeleteWork" class="mb-danger">删作品</button>
+        <button type="button" id="mbGalNext" title="下一个">▶</button>
+    </nav>
+</div>
+
+<!-- 底部固定系统指标状态栏 -->
+<footer id="mbFooterBar" class="mb-footer-status">
+    <div class="footer-left">
+        <span class="f-stat"><span class="f-icon">📊</span> 索引文件 <b id="statTotalFiles">-</b></span>
+        <span class="f-divider">·</span>
+        <span class="f-stat"><span class="f-icon">🎬</span> 视频 <b id="statTotalVideos">-</b></span>
+        <span class="f-divider">·</span>
+        <span class="f-stat"><span class="f-icon">🖼</span> 图片 <b id="statTotalImages">-</b></span>
+        <span class="f-divider">·</span>
+        <span class="f-stat"><span class="f-icon">💾</span> 缩略图缓存 <b id="statCacheUsage">--</b></span>
+    </div>
+    <div class="footer-right">
+        <span class="f-stat f-shortcuts"><kbd>1-5</kbd> 评分 · <kbd>Del</kbd> 删除 · <kbd>⌘K</kbd> 搜索</span>
+        <span class="f-divider">·</span>
+        <span class="f-stat">上次完整扫描 <span id="statLastScan">就绪</span></span>
+        <span class="f-divider">·</span>
+        <span class="f-engine"><span class="dot dot-success"></span> 索引引擎: FFmpeg · 4线程</span>
+    </div>
+</footer>
+
+<script>
+/* __INLINE_JS__ */
+</script>
+</body>
+</html>
