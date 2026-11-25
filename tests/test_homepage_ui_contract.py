@@ -272,3 +272,79 @@ def test_star_filters_and_delete_shortcuts_contract(homepage_html: str):
     assert "function batchDeleteSelectedWorks()" in js
     assert "e.key === 'Delete' || e.key === 'Backspace'" in js
     assert "deleteCurrentItem(true);" in js
+
+
+def test_calicat_tokens_and_dual_layer_header_contract(homepage_html: str):
+    """页眉采用克制深色 CSS tokens 与双层 sticky 结构，并保留所有既有控件 ID。"""
+    for token in ("--bg-primary:", "--bg-surface:", "--border-subtle:", "--text-primary:", "--accent:"):
+        assert token in homepage_html, token
+    assert 'class="header-row-primary"' in homepage_html
+    assert 'class="header-row-secondary"' in homepage_html
+    for marker in (
+        'id="headerBar"',
+        'id="scanRootRow"',
+        'id="cacheDirRow"',
+        'onclick="openCacheManager()"',
+        'id="tabReview"',
+        'id="tabAnalysis"',
+        'id="search"',
+        'id="sortSelect"',
+        'id="resetAllReviewTags"',
+        'id="mbDeleteMarkedBtn"',
+        'id="mbTrashBtn"',
+        'id="mbTrashCount"',
+        'id="logoutBtn"',
+        'id="exitApp"',
+        'id="mbMobileBar"',
+        'id="mbMobileDrawer"',
+        'id="sortSelectDrawer"',
+        'id="mbDrawerResetReview"',
+        'id="mbDrawerLogout"',
+        'id="mbDrawerExit"',
+    ):
+        assert marker in homepage_html, marker
+
+
+def test_work_card_five_preview_cap_and_primary_video_meta_contract(homepage_html: str):
+    """卡片最多展示 5 个跨 items 预览图、映射 itemIdx/thumbIdx，并展示首个视频可用元数据。"""
+    js = _extract_main_script(homepage_html)
+    assert "const MAX_CARD_THUMBS = 5;" in js
+    assert "previewSlots.length < MAX_CARD_THUMBS" in js
+    assert 'data-item-idx="${slot.itemIdx}" data-thumb-idx="${slot.thumbIdx}"' in js
+    assert "mb-lazy" in js
+    assert 'class="mb-lazy" data-src=' in js
+    m_missing = re.search(r"if \(!slot\.url\)\s*\{(.*?)\}\s*else\s*\{", js, re.S)
+    assert m_missing, "missing-thumbnail branch not found"
+    missing_branch = m_missing.group(1)
+    assert "<img" not in missing_branch
+    assert 'src=""' not in missing_branch
+    assert "missing-thumb" in missing_branch
+    assert '<div class="ph-icon">❓</div>' in missing_branch
+    assert ".thumb-strip .thumb img.loaded ~ .ph-icon { display: none; }" in homepage_html
+    assert ".thumb-strip .thumb.missing-thumb img.loaded ~ .ph-icon { display: flex; }" in homepage_html
+    assert "this.closest('.thumb')?.classList.add('missing-thumb')" in js
+    assert "defaultOpenIdx" in js
+    assert "buildReviewStripHtml(work.id, work)" in js
+    assert "div.dataset.vi = String(virtualIndex);" in js
+    assert "attachCardLongPress(div, work);" in js
+    assert "forceItemIdx: true" in js
+    assert "const primaryVideo = items.find(it => it && it.type === 'video');" in js
+    assert "primaryVideo.width && primaryVideo.height" in js
+    assert "primaryVideo.resolution" in js
+    assert "primaryVideo.codec" in js
+    assert "primaryVideo.fps" in js
+    assert "primaryVideo.bitrate" in js
+    assert "escapeHtml(p)" in js
+    assert "mb_work_rating" not in js
+
+
+def test_cmd_k_search_shortcut_contract(homepage_html: str):
+    """⌘K/Ctrl+K 聚焦并选中搜索框，画廊/Trash 活跃或焦点在其他表单控件时不劫持。"""
+    js = _extract_main_script(homepage_html)
+    assert "String(e.key || '').toLowerCase() === 'k'" in js
+    assert '[contenteditable]:not([contenteditable="false"])' in js
+    assert "!trashActive && !galleryActive && !inOtherFormControl && searchInput" in js
+    assert "searchInput.focus();" in js
+    assert "searchInput.select();" in js
+    assert "handleReviewListFolderNavKeys(e);" in js
+    assert "setCurrentVideoRating(Number(e.key));" in js

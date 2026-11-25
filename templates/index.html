@@ -6,10 +6,28 @@
 <title>Media Browser v__APP_VERSION__</title>
 <style id="mb-critical">html,body{min-height:100%}body{background:#0a0a0a;color:#e0e0e0;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}</style>
 <style>
+:root {
+    --bg-primary: #0b0c10;
+    --bg-surface: #13151b;
+    --bg-elevated: #1b1e27;
+    --bg-hover: #232733;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-default: rgba(255, 255, 255, 0.14);
+    --text-primary: #eceef2;
+    --text-secondary: #a2a8b4;
+    --text-muted: #6e7685;
+    --accent: #0a84ff;
+    --accent-soft: rgba(10, 132, 255, 0.16);
+    --danger: #ff6961;
+    --danger-soft: rgba(255, 69, 58, 0.14);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-    background: #0a0a0a;
-    color: #e0e0e0;
+    background: var(--bg-primary);
+    color: var(--text-primary);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     padding-bottom: 40px;
 }
@@ -17,14 +35,32 @@ header {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(15,15,15,0.96);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid #2a2a2a;
-    padding: 12px 20px;
+    background: rgba(11, 12, 16, 0.94);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 10px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.header-row-primary,
+.header-row-secondary {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px 10px;
     align-items: center;
+    width: 100%;
+}
+.header-row-secondary {
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+}
+.header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-wrap: wrap;
 }
 .app-tabs {
     display: inline-flex;
@@ -32,18 +68,18 @@ header {
     margin-right: 6px;
 }
 .app-tab {
-    background: #1b1b1b;
-    border: 1px solid #3a3a3a;
-    color: #aaa;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    color: var(--text-secondary);
     padding: 7px 12px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     font-size: 13px;
 }
 .app-tab.active {
     color: #fff;
-    border-color: #0a84ff;
-    background: rgba(10,132,255,0.18);
+    border-color: var(--accent);
+    background: var(--accent-soft);
 }
 header .brand { display: flex; flex-direction: column; gap: 4px; margin-right: auto; min-width: 0; max-width: min(560px, 58vw); }
 header h1 { font-size: 18px; color: #fff; letter-spacing: 0.5px; }
@@ -132,38 +168,44 @@ header #exitApp {
 header #exitApp:hover { background: rgba(255, 69, 58, 0.22); }
 header .app-ver { font-size: 11px; color: #555; margin-left: 6px; font-weight: normal; }
 header input[type="text"] {
-    background: #1e1e1e;
-    border: 1px solid #3a3a3a;
-    color: #eee;
-    padding: 8px 14px;
-    border-radius: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
     width: 220px;
-    font-size: 14px;
+    font-size: 13px;
     transition: border-color 0.2s;
 }
-header input[type="text"]:focus { outline: none; border-color: #0a84ff; }
+header input[type="text"]:focus { outline: none; border-color: var(--accent); }
 header select {
-    background: #1e1e1e;
-    border: 1px solid #3a3a3a;
-    color: #eee;
-    padding: 7px 10px;
-    border-radius: 6px;
-    font-size: 13px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
     cursor: pointer;
 }
-header select:focus { outline: none; border-color: #0a84ff; }
+header select:focus { outline: none; border-color: var(--accent); }
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+}
 .filters button {
-    background: #1e1e1e;
-    border: 1px solid #3a3a3a;
-    color: #999;
-    padding: 6px 14px;
-    border-radius: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    padding: 5px 11px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12px;
     transition: all 0.2s;
 }
-.filters button:hover { border-color: #555; color: #ccc; }
-.filters button.active { background: #2a2a2a; color: #fff; border-color: #555; }
+.filters button:hover { border-color: var(--border-default); color: var(--text-primary); }
+.filters button.active { background: var(--accent-soft); color: #fff; border-color: var(--accent); }
 .folder-nav-hint {
     display: inline-block;
     font-size: 11px;
@@ -597,14 +639,14 @@ header select:focus { outline: none; border-color: #0a84ff; }
 .work-card {
     width: 100%;
     max-width: 100%;
-    background: #141414;
-    border-radius: 12px;
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
     overflow: hidden;
-    border: 1px solid #222;
+    border: 1px solid var(--border-subtle);
     transition: border-color 0.2s, transform 0.15s;
     position: relative;
 }
-.work-card:hover { border-color: #3a3a3a; transform: translateY(-1px); }
+.work-card:hover { border-color: var(--border-default); transform: translateY(-1px); }
 .work-card .chk {
     position: absolute;
     top: 8px;
@@ -720,7 +762,9 @@ header select:focus { outline: none; border-color: #0a84ff; }
     z-index: 2;
     pointer-events: none;
 }
+.thumb-strip .thumb.missing-thumb .loader { display: none; }
 .thumb-strip .thumb img.loaded ~ .ph-icon { display: none; }
+.thumb-strip .thumb.missing-thumb img.loaded ~ .ph-icon { display: flex; }
 .image-row {
     display: flex;
     gap: 4px;
@@ -774,6 +818,10 @@ header select:focus { outline: none; border-color: #0a84ff; }
     object-fit: cover;
     display: block;
 }
+.thumb-strip .thumb.video-row-dim {
+    opacity: 0.35;
+    filter: grayscale(0.4);
+}
 .info {
     padding: 12px 14px;
 }
@@ -785,22 +833,37 @@ header select:focus { outline: none; border-color: #0a84ff; }
 }
 .info .title {
     font-size: 13px;
-    color: #e0e0e0;
+    color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     flex: 1;
     cursor: pointer;
 }
-.info .title:hover { color: #0a84ff; text-decoration: underline; }
+.info .title:hover { color: var(--accent); text-decoration: underline; }
 .info .meta {
     font-size: 11px;
-    color: #777;
+    color: var(--text-muted);
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
 }
 .info .meta span { display: inline-flex; align-items: center; gap: 3px; }
+.info .tech-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+.info .tech-pill {
+    font-size: 10px;
+    color: var(--text-secondary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: ui-monospace, monospace;
+}
 #status {
     position: fixed;
     bottom: 16px;
@@ -1369,6 +1432,9 @@ body.batch-open #backToTop.show { bottom: 118px; }
     .folder-nav-hint { display: none; }
     .mb-review-secondary { display: none !important; }
     header { padding: 10px 12px; gap: 8px; }
+    header .header-row-primary { flex-direction: column; align-items: stretch; gap: 8px; }
+    header .header-actions { display: none; }
+    header .header-row-secondary { padding-top: 6px; gap: 8px; }
     header .brand { max-width: 100%; flex: 1 1 100%; }
     header h1 { font-size: 16px; }
     header .app-tabs { display: none; }
@@ -1460,20 +1526,30 @@ body.batch-open #backToTop.show { bottom: 118px; }
 <body>
 <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
 <header id="headerBar">
-    <div class="brand">
-        <h1>📁 Media Browser <span class="app-ver">v__APP_VERSION__</span></h1>
-        <div class="scan-root-row" id="scanRootRow" title="可填写本机任意目录；无需重启。启动默认仍可由 MB_ROOT_DIR 决定。">
-            <label for="scanRootInput" id="scanRootLabel">扫描根目录</label>
-            <input type="text" id="scanRootInput" value="__MB_ROOT_DIR__" spellcheck="false" autocomplete="off" title="NAS 请先用 Finder（⌘K）挂载，再填 /Volumes/共享名/子路径；不要填 smb:// 地址" placeholder="/Volumes/你的NAS/文件夹" />
-            <select id="scanRootPreset" class="mb-hidden" aria-hidden="true" title="在 docker-compose 配置的媒体库之间切换"></select>
-            <button type="button" id="applyScanRoot">应用并扫描</button>
+    <div class="header-row-primary">
+        <div class="brand">
+            <h1>📁 Media Browser <span class="app-ver">v__APP_VERSION__</span></h1>
+            <div class="scan-root-row" id="scanRootRow" title="可填写本机任意目录；无需重启。启动默认仍可由 MB_ROOT_DIR 决定。">
+                <label for="scanRootInput" id="scanRootLabel">扫描根目录</label>
+                <input type="text" id="scanRootInput" value="__MB_ROOT_DIR__" spellcheck="false" autocomplete="off" title="NAS 请先用 Finder（⌘K）挂载，再填 /Volumes/共享名/子路径；不要填 smb:// 地址" placeholder="/Volumes/你的NAS/文件夹" />
+                <select id="scanRootPreset" class="mb-hidden" aria-hidden="true" title="在 docker-compose 配置的媒体库之间切换"></select>
+                <button type="button" id="applyScanRoot">应用并扫描</button>
+            </div>
+            <div class="cache-root-row" id="cacheDirRow" title="缩略图、播放转码、审阅账本等缓存会放在这里；建议放到空间充足的磁盘，例如 D:\MediaBrowserCache。">
+                <label for="cacheDirInput">缓存目录</label>
+                <input type="text" id="cacheDirInput" value="__MB_CACHE_DIR__" spellcheck="false" autocomplete="off" placeholder="D:\MediaBrowserCache" />
+                <button type="button" id="applyCacheDir">应用缓存目录</button>
+                <button type="button" onclick="openCacheManager()">缓存管理</button>
+                <span id="cacheDirStatus" class="mb-cache-status"></span>
+            </div>
         </div>
-        <div class="cache-root-row" id="cacheDirRow" title="缩略图、播放转码、审阅账本等缓存会放在这里；建议放到空间充足的磁盘，例如 D:\MediaBrowserCache。">
-            <label for="cacheDirInput">缓存目录</label>
-            <input type="text" id="cacheDirInput" value="__MB_CACHE_DIR__" spellcheck="false" autocomplete="off" placeholder="D:\MediaBrowserCache" />
-            <button type="button" id="applyCacheDir">应用缓存目录</button>
-            <button type="button" onclick="openCacheManager()">缓存管理</button>
-            <span id="cacheDirStatus" class="mb-cache-status"></span>
+        <div class="app-tabs" aria-label="一级菜单">
+            <button type="button" id="tabReview" class="app-tab active">视频审阅</button>
+            <button type="button" id="tabAnalysis" class="app-tab">视频分析任务</button>
+        </div>
+        <div class="header-actions">
+            <button type="button" id="logoutBtn" title="退出当前登录账号并返回登录页">退出登录</button>
+            <button type="button" id="exitApp" title="停止本地服务并退出 Media Browser（终端模式将返回提示符）">退出应用</button>
         </div>
     </div>
     <dialog id="cacheManager" style="background:#202126;color:#eee;border:1px solid #666;border-radius:12px;width:min(560px,90vw);padding:24px">
@@ -1488,43 +1564,39 @@ body.batch-open #backToTop.show { bottom: 118px; }
         <button type="button" onclick="clearManagedCache('orphans')" style="background-color: #7b2929; border-color: #7b2929">清理孤儿残留缓存</button>
         <button type="button" onclick="document.getElementById('cacheManager').close()">关闭</button>
     </dialog>
-    <div class="app-tabs" aria-label="一级菜单">
-        <button type="button" id="tabReview" class="app-tab active">视频审阅</button>
-        <button type="button" id="tabAnalysis" class="app-tab">视频分析任务</button>
-    </div>
-    <input type="text" id="search" placeholder="搜索作品或文件名..." autocomplete="off">
-    <select id="sortSelect">
-        <option value="name">按名称</option>
-        <option value="files">按文件数</option>
-        <option value="size">按大小</option>
-        <option value="duration">按时长</option>
-        <option value="mtime">按修改时间</option>
-    </select>
-    <div class="filters">
-        <button class="active" data-filter="all">全部</button>
-        <button data-filter="video">有视频</button>
-        <button data-filter="image">有图片</button>
-        <button data-filter="pending" title="尚未标记为保留的作品">待审阅</button>
-        <button data-filter="kept" title="即卡片上标记为「保留」的作品">已审阅</button>
-        <button data-filter="deleted" title="已标记、尚未永久删除的作品">待删除</button>
-        <button data-filter="invalid" title="包含无法读取或时长过短视频的作品">疑似无效</button>
-        <button data-filter="star5" title="包含 5 星评价视频的作品">5星 ★5</button>
-        <button data-filter="star4" title="包含 4 星评价视频的作品">4星 ★4</button>
-        <button data-filter="star3" title="包含 3 星评价视频的作品">3星 ★3</button>
-        <button data-filter="star2" title="包含 2 星评价视频的作品">2星 ★2</button>
-        <button data-filter="star1" title="包含 1 星评价视频的作品">1星 ★1</button>
-    </div>
-    <span class="folder-nav-hint" title="「视频审阅」页、焦点不在输入框内；画廊打开时切作品；Windows 为 Ctrl+← / Ctrl+→">作品：<kbd>⌘←</kbd> 上一个 · <kbd>⌘→</kbd> 下一个（画廊内切作品；列表内滚卡片）</span>
-    <button type="button" id="resetAllReviewTags" class="review-reset-all" title="将所有作品的待审/保留标记清空为「待审」">标记全重置</button>
-    <button type="button" id="mbDeleteMarkedBtn" class="mb-trash-btn" title="统一永久删除已标记为待删除的视频，不影响同文件夹其它媒体">永久删除待删除视频</button>
-    <button type="button" id="mbTrashBtn" class="mb-trash-btn" data-empty="1" title="仅记录因权限、磁盘只读或文件占用导致删除失败的异常文件，可在此重试">删除失败重试 <span id="mbTrashCount" class="mb-trash-badge">0</span></button>
-    <button type="button" id="logoutBtn" title="退出当前登录账号并返回登录页">退出登录</button>
-    <button type="button" id="exitApp" title="停止本地服务并退出 Media Browser（终端模式将返回提示符）">退出应用</button>
-    <div id="mbMobileBar" class="mb-mobile-bar" aria-hidden="true">
-        <button type="button" id="mbMobileSearchBtn" title="搜索">搜索</button>
-        <button type="button" id="mbMobileFilterBtn">筛选</button>
-        <button type="button" id="mbMobileTrashBtn" title="删除失败重试队列">失败重试</button>
-        <span id="mbMobileStatus" class="mb-mobile-status"></span>
+    <div class="header-row-secondary">
+        <input type="text" id="search" placeholder="搜索作品或文件名... (⌘K)" autocomplete="off">
+        <select id="sortSelect">
+            <option value="name">按名称</option>
+            <option value="files">按文件数</option>
+            <option value="size">按大小</option>
+            <option value="duration">按时长</option>
+            <option value="mtime">按修改时间</option>
+        </select>
+        <div class="filters">
+            <button class="active" data-filter="all">全部</button>
+            <button data-filter="video">有视频</button>
+            <button data-filter="image">有图片</button>
+            <button data-filter="pending" title="尚未标记为保留的作品">待审阅</button>
+            <button data-filter="kept" title="即卡片上标记为「保留」的作品">已审阅</button>
+            <button data-filter="deleted" title="已标记、尚未永久删除的作品">待删除</button>
+            <button data-filter="invalid" title="包含无法读取或时长过短视频的作品">疑似无效</button>
+            <button data-filter="star5" title="包含 5 星评价视频的作品">5星 ★5</button>
+            <button data-filter="star4" title="包含 4 星评价视频的作品">4星 ★4</button>
+            <button data-filter="star3" title="包含 3 星评价视频的作品">3星 ★3</button>
+            <button data-filter="star2" title="包含 2 星评价视频的作品">2星 ★2</button>
+            <button data-filter="star1" title="包含 1 星评价视频的作品">1星 ★1</button>
+        </div>
+        <span class="folder-nav-hint" title="「视频审阅」页、焦点不在输入框内；画廊打开时切作品；Windows 为 Ctrl+← / Ctrl+→">作品：<kbd>⌘←</kbd> 上一个 · <kbd>⌘→</kbd> 下一个（画廊内切作品；列表内滚卡片）</span>
+        <button type="button" id="resetAllReviewTags" class="review-reset-all" title="将所有作品的待审/保留标记清空为「待审」">标记全重置</button>
+        <button type="button" id="mbDeleteMarkedBtn" class="mb-trash-btn" title="统一永久删除已标记为待删除的视频，不影响同文件夹其它媒体">永久删除待删除视频</button>
+        <button type="button" id="mbTrashBtn" class="mb-trash-btn" data-empty="1" title="仅记录因权限、磁盘只读或文件占用导致删除失败的异常文件，可在此重试">删除失败重试 <span id="mbTrashCount" class="mb-trash-badge">0</span></button>
+        <div id="mbMobileBar" class="mb-mobile-bar" aria-hidden="true">
+            <button type="button" id="mbMobileSearchBtn" title="搜索">搜索</button>
+            <button type="button" id="mbMobileFilterBtn">筛选</button>
+            <button type="button" id="mbMobileTrashBtn" title="删除失败重试队列">失败重试</button>
+            <span id="mbMobileStatus" class="mb-mobile-status"></span>
+        </div>
     </div>
 </header>
 
@@ -1898,7 +1970,7 @@ function fmtDuration(sec) {
     return h > 0 ? `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${m}:${String(s).padStart(2,'0')}`;
 }
 function escapeHtml(t) {
-    return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
 const mbTrashBtn = document.getElementById('mbTrashBtn');
@@ -3710,6 +3782,7 @@ function setupGalleryVideoPinch() {
 }
 
 function createWorkCard(work, virtualIndex) {
+    const MAX_CARD_THUMBS = 5;
     const div = document.createElement('div');
     div.className = 'work-card';
     div.dataset.id = work.id;
@@ -3722,53 +3795,102 @@ function createWorkCard(work, virtualIndex) {
     chk.onclick = (e) => { e.stopPropagation(); toggleSelect(work.id, chk); };
     div.appendChild(chk);
 
-    let contentHtml = '<div class="work-content">';
+    const items = Array.isArray(work.items) ? work.items : [];
     const isSpecialFilter = filterType !== 'all' && filterType !== 'video' && filterType !== 'image';
-    const firstMatchIdx = isSpecialFilter ? work.items.findIndex(it => itemMatchesFilter(it, filterType)) : -1;
+    const firstMatchIdx = isSpecialFilter ? items.findIndex(it => itemMatchesFilter(it, filterType)) : -1;
     const defaultOpenIdx = firstMatchIdx >= 0 ? firstMatchIdx : 0;
 
-    for (let i = 0; i < work.items.length; i++) {
-        const it = work.items[i];
+    const itemQueues = items.map((it, i) => {
         const isMatch = itemMatchesFilter(it, filterType);
-        const dimClass = (!isMatch && isSpecialFilter) ? ' video-row-dim' : '';
         if (it.type === 'video') {
-            const dur = it.duration ? fmtDuration(it.duration) : '';
-            contentHtml += `<div class="video-row${dimClass}">`;
-            contentHtml += `<div class="video-info">
-                <div class="vname">${escapeHtml(it.name)}</div>
-                <div class="vdur">▶ ${dur} · ${fmtSize(it.size)}</div>
-            </div>`;
-            contentHtml += `<div class="thumb-strip">`;
-            const tlist = it.thumbs || [];
-            for (let j = 0; j < tlist.length; j++) {
-                const url = buildThumbUrl(tlist[j]);
-                const isPh = url === '';
-                const lazyAttr = url && !isPh
-                    ? ` class="mb-lazy" data-src="${url.replace(/"/g, '&quot;')}" src="${MB_LAZY_PLACEHOLDER}"`
-                    : ` src="${url}"`;
-                contentHtml += `<div class="thumb" data-item-idx="${i}" data-thumb-idx="${j}">
-                    <img${lazyAttr} alt="" draggable="false" onload="this.classList.add('loaded')" onerror="this.classList.add('loaded'); this.style.opacity='0.3';">
-                    <div class="loader"></div>
-                    ${isPh ? '<div class="ph-icon">❓</div>' : ''}
-                </div>`;
+            const tlist = Array.isArray(it.thumbs) ? it.thumbs : [];
+            if (tlist.length === 0) {
+                return [{ itemIdx: i, thumbIdx: 0, url: '', isMatch, kind: 'video' }];
             }
-            contentHtml += `</div></div>`;
+            return tlist.map((t, j) => ({
+                itemIdx: i,
+                thumbIdx: j,
+                url: buildThumbUrl(t),
+                isMatch,
+                kind: 'video',
+            }));
+        }
+        return [{
+            itemIdx: i,
+            thumbIdx: -1,
+            url: buildThumbUrl(it.thumb),
+            isMatch,
+            kind: 'image',
+        }];
+    });
+
+    const orderedQueues = isSpecialFilter
+        ? itemQueues.filter(q => q[0] && q[0].isMatch).concat(itemQueues.filter(q => !q[0] || !q[0].isMatch))
+        : itemQueues;
+
+    const previewSlots = [];
+    let round = 0;
+    while (previewSlots.length < MAX_CARD_THUMBS) {
+        let addedInRound = false;
+        for (let qIdx = 0; qIdx < orderedQueues.length && previewSlots.length < MAX_CARD_THUMBS; qIdx++) {
+            const q = orderedQueues[qIdx];
+            if (round < q.length) {
+                previewSlots.push(q[round]);
+                addedInRound = true;
+            }
+        }
+        if (!addedInRound) break;
+        round++;
+    }
+
+    let contentHtml = '<div class="work-content"><div class="thumb-strip card-preview-grid">';
+    for (let s = 0; s < previewSlots.length; s++) {
+        const slot = previewSlots[s];
+        const dimClass = (!slot.isMatch && isSpecialFilter) ? ' video-row-dim' : '';
+        if (!slot.url) {
+            contentHtml += `<div class="thumb${dimClass} missing-thumb" data-item-idx="${slot.itemIdx}" data-thumb-idx="${slot.thumbIdx}">
+                <div class="ph-icon">❓</div>
+            </div>`;
         } else {
-            const url = buildThumbUrl(it.thumb);
-            const lazyAttr = url
-                ? ` class="mb-lazy" data-src="${url.replace(/"/g, '&quot;')}" src="${MB_LAZY_PLACEHOLDER}"`
-                : ` src=""`;
-            contentHtml += `<div class="image-row${dimClass}" data-item-idx="${i}">
-                <img${lazyAttr} alt="" draggable="false" onload="this.classList.add('loaded')" onerror="this.classList.add('loaded'); this.style.opacity='0.3';">
+            contentHtml += `<div class="thumb${dimClass}" data-item-idx="${slot.itemIdx}" data-thumb-idx="${slot.thumbIdx}">
+                <img class="mb-lazy" data-src="${escapeHtml(slot.url)}" src="${MB_LAZY_PLACEHOLDER}" alt="" draggable="false" onload="this.classList.add('loaded')" onerror="this.classList.add('loaded'); this.style.opacity='0.3'; this.closest('.thumb')?.classList.add('missing-thumb');">
+                <div class="loader"></div>
+                <div class="ph-icon">❓</div>
             </div>`;
         }
     }
-    contentHtml += '</div>';
+    contentHtml += '</div></div>';
 
     const title = escapeHtml(work.name);
     const durText = work.main_duration ? `⏱ ${fmtDuration(work.main_duration)} · ` : '';
     const invalidText = work.invalid_count ? ` · 疑似无效 ${work.invalid_count}` : '';
     const meta = `${durText}${work.video_count}视频 · ${work.image_count}图片 · ${fmtSize(work.total_size)}${invalidText}`;
+
+    const primaryVideo = items.find(it => it && it.type === 'video');
+    const techParts = [];
+    if (primaryVideo) {
+        if (primaryVideo.width && primaryVideo.height) {
+            techParts.push(`${Number(primaryVideo.width)}×${Number(primaryVideo.height)}`);
+        } else if (primaryVideo.resolution) {
+            techParts.push(String(primaryVideo.resolution));
+        }
+        if (primaryVideo.codec) {
+            techParts.push(String(primaryVideo.codec).toUpperCase());
+        }
+        if (primaryVideo.fps) {
+            const fpsNum = Number(primaryVideo.fps);
+            if (Number.isFinite(fpsNum) && fpsNum > 0) techParts.push(`${fpsNum}fps`);
+            else if (typeof primaryVideo.fps === 'string' && primaryVideo.fps.trim()) techParts.push(primaryVideo.fps.trim());
+        }
+        if (primaryVideo.bitrate) {
+            const brNum = Number(primaryVideo.bitrate);
+            if (Number.isFinite(brNum) && brNum > 0) techParts.push(`${(brNum / 1000000).toFixed(1)}Mbps`);
+            else if (typeof primaryVideo.bitrate === 'string' && primaryVideo.bitrate.trim()) techParts.push(primaryVideo.bitrate.trim());
+        }
+    }
+    const techMetaHtml = techParts.length
+        ? `<div class="tech-meta">${techParts.map(p => `<span class="tech-pill">${escapeHtml(p)}</span>`).join('')}</div>`
+        : '';
 
     const info = document.createElement('div');
     info.className = 'info';
@@ -3776,7 +3898,7 @@ function createWorkCard(work, virtualIndex) {
     info.innerHTML = reviewTop + `<div class="title-row">
         <div class="title" title="${title}" onclick="event.stopPropagation(); openGallery(${JSON.stringify(work.id)}, ${defaultOpenIdx}, -1)">${title}</div>
     </div>
-    <div class="meta">${meta}</div>`;
+    <div class="meta">${meta}</div>${techMetaHtml}`;
 
     const wrap = document.createElement('div');
     wrap.innerHTML = contentHtml;
@@ -3788,21 +3910,13 @@ function createWorkCard(work, virtualIndex) {
             e.stopPropagation();
             const ii = parseInt(el.getAttribute('data-item-idx'), 10);
             const jj = parseInt(el.getAttribute('data-thumb-idx'), 10);
-            if (Number.isNaN(ii) || Number.isNaN(jj)) return;
-            openGallery(work.id, ii, jj);
-        });
-    });
-    div.querySelectorAll('.image-row').forEach((el) => {
-        el.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const ii = parseInt(el.getAttribute('data-item-idx'), 10);
             if (Number.isNaN(ii)) return;
-            openGallery(work.id, ii, -1);
+            openGallery(work.id, ii, Number.isNaN(jj) ? -1 : jj, { forceItemIdx: true });
         });
     });
 
     div.addEventListener('click', (e) => {
-        if (e.target.closest('.chk') || e.target.closest('.title') || e.target.closest('.thumb') || e.target.closest('.image-row') || e.target.closest('.review-strip')) return;
+        if (e.target.closest('.chk') || e.target.closest('.title') || e.target.closest('.thumb') || e.target.closest('.review-strip')) return;
         openGallery(work.id, defaultOpenIdx, -1);
     });
 
@@ -4858,6 +4972,22 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && String(e.key || '').toLowerCase() === 'k') {
+        const modalEl = document.getElementById('modal');
+        const trashActive = mbTrashOverlay && mbTrashOverlay.classList.contains('active');
+        const galleryActive = modalEl && modalEl.classList.contains('active');
+        const target = (e.target && e.target.closest) ? e.target : document.activeElement;
+        const inOtherFormControl = target && target !== searchInput && target.closest && target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+        if (!trashActive && !galleryActive && !inOtherFormControl && searchInput) {
+            e.preventDefault();
+            if (mbMobile || window.innerWidth <= 767) {
+                document.body.classList.add('mb-mobile-search-open');
+            }
+            searchInput.focus();
+            searchInput.select();
+            return;
+        }
+    }
     if (mbTrashOverlay && mbTrashOverlay.classList.contains('active')) {
         if (e.key === 'Escape') {
             e.preventDefault();
