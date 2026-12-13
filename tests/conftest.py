@@ -1,4 +1,21 @@
+import atexit
+import os
 import shutil
+import tempfile
+
+# ===================== 测试防污染（P0） =====================
+# 必须在 import media_browser 之前生效：模块导入时会读取配置目录里的
+# settings.json 并解析默认 CACHE_DIR（本机 %APPDATA%\Media Browser\settings.json
+# 曾把 cache_dir 指向真实大目录 F:\cache，导致 /health 统计超时）。
+# 同时固定绕过代理：测试全部走 127.0.0.1 回环，严禁被系统代理劫持。
+os.environ["NO_PROXY"] = "127.0.0.1,localhost"
+os.environ["no_proxy"] = "127.0.0.1,localhost"
+_MB_TEST_CONFIG_DIR = tempfile.mkdtemp(prefix="mb-test-config-")
+_MB_TEST_CACHE_DIR = tempfile.mkdtemp(prefix="mb-test-cache-")
+os.environ["MB_CONFIG_DIR"] = _MB_TEST_CONFIG_DIR
+os.environ["MB_CACHE_DIR"] = _MB_TEST_CACHE_DIR
+atexit.register(shutil.rmtree, _MB_TEST_CONFIG_DIR, True)
+atexit.register(shutil.rmtree, _MB_TEST_CACHE_DIR, True)
 
 import pytest
 
