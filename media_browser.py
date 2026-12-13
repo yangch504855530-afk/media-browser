@@ -26,6 +26,7 @@ Media Browser - 本地外置硬盘视频/图片流式扫描浏览器
   MB_ANALYZE_FRAME_COUNT  每个视频抽帧送模型，默认 5，范围 2～12
   MB_LOG_LEVEL   日志级别：DEBUG / INFO / WARNING / ERROR（默认 INFO）
   MB_SCAN_ROOT_READONLY  页眉扫描根只读（Docker 可与 MB_SCAN_PRESETS 配合）
+  MB_CULL_INTRO_SKIP  审片模式（Culling）起播跳过片头秒数（默认 90；0 = 禁用）
   MB_SCAN_PRESETS  媒体库白名单，格式 path|标签;path|标签（设此后页眉为下拉切换；默认不自动扫描，MB_AUTO_SCAN=1 可恢复）
   MB_AUTO_SCAN  启动时是否立即扫描（默认：未设 preset 时为是；设了 MB_SCAN_PRESETS 时为否）
   MB_FFMPEG_HW  播放转码硬件加速：off | auto | vaapi | qsv | nvenc | amf（默认 auto）
@@ -224,6 +225,9 @@ PLAY_CACHE_MAX_BYTES = _int_env(
     1024 * 1024 * 1024 * 1024,
 )
 THUMB_WIDTH = 400
+
+# 审片模式（Culling）起播跳过片头秒数：0 = 禁用
+CULL_INTRO_SKIP_SECONDS = _int_env("MB_CULL_INTRO_SKIP", 90, 0, 3600)
 
 # 并发默认 2（原 4）：多任务并行会对 NAS/机械盘产生大量随机寻道；SSD 可用 MB_SCAN_WORKERS=4
 DISK_PROFILE = os.environ.get("MB_DISK_PROFILE", "").strip().lower()
@@ -5272,6 +5276,7 @@ class Handler(BaseHTTPRequestHandler):
                 .replace("__MB_CACHE_DIR__", html_mod.escape(CACHE_DIR))
                 .replace("__MB_CACHE_DIR_JSON__", json.dumps(CACHE_DIR, ensure_ascii=False))
                 .replace("__THUMB_COUNT__", str(THUMB_COUNT))
+                .replace("__MB_CULL_INTRO_SKIP__", str(CULL_INTRO_SKIP_SECONDS))
                 .replace("__APP_VERSION__", html_mod.escape(APP_VERSION))
                 .replace(
                     "__MB_SCAN_READONLY__",

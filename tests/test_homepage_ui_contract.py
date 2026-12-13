@@ -20,6 +20,7 @@ def _build_homepage_text() -> str:
         .replace("__MB_CACHE_DIR__", html_mod.escape(mb.CACHE_DIR))
         .replace("__MB_CACHE_DIR_JSON__", json.dumps(mb.CACHE_DIR, ensure_ascii=False))
         .replace("__THUMB_COUNT__", str(mb.THUMB_COUNT))
+        .replace("__MB_CULL_INTRO_SKIP__", str(mb.CULL_INTRO_SKIP_SECONDS))
         .replace("__APP_VERSION__", html_mod.escape(mb.APP_VERSION))
         .replace("__MB_SCAN_READONLY__", "true" if mb.scan_root_readonly() else "false")
         .replace(
@@ -378,3 +379,61 @@ def test_cmd_k_search_shortcut_contract(homepage_html: str):
     assert "searchInput.select();" in js
     assert "handleReviewListFolderNavKeys(e);" in js
     assert "setCurrentVideoRating(Number(e.key));" in js
+
+
+def test_culling_mode_keymap_contract(homepage_html: str):
+    """审片模式（Culling）键位层：K/D/U/Z 三态分拣、数字瞬跳、Shift 评分、fail-fast、回收站撤销。"""
+    js = _extract_main_script(homepage_html)
+    # 模式状态与开关
+    assert "let mbCullingMode = false;" in js
+    assert "let mbCullingUndoStack = [];" in js
+    assert "function mbToggleCullingMode(force)" in js
+    assert 'id="mbCullingBtn"' in homepage_html
+    assert 'id="mbCullingHud"' in homepage_html
+    assert "mb-culling-active" in homepage_html
+    # 键位分支（挂载在画廊 keydown 委托内、普通评分分支之前）
+    assert "if (mbCullingMode) {" in js
+    assert "if (lk === 'c')" in js
+    assert "if (lk === 'k')" in js
+    assert "if (lk === 'd')" in js
+    assert "if (lk === 'u')" in js
+    assert "if (lk === 'z')" in js
+    assert "if (/^[0-9]$/.test(e.key))" in js
+    assert "if (e.shiftKey && /^[1-5]$/.test(e.key))" in js
+    assert "if (e.key === 'Backspace')" in js
+    # 分拣动作与撤销
+    assert "function mbCullingVerdict(kind)" in js
+    assert "async function mbCullingTrash()" in js
+    assert "async function mbCullingUndo()" in js
+    assert "function mbCullingPercentSeek(n)" in js
+    assert "mbCullingPreheatNext();" in js
+    assert "'/api/play-ready?path='" in js
+    # fail-fast：账本 PATCH 失败禁止翻片；删除失败禁止翻片
+    assert "if (!ok) return; // fail-fast" in js
+    assert "return; // fail-fast：不切下一部" in js
+    # D 走可恢复回收站（/delete 端点 = PR#3 回收站语义），Z 走 restore
+    assert "body: JSON.stringify({ path: item.path, work_path: work.path })" in js
+    assert "JSON.stringify({ ids: [entry.id] })" in js
+    # 普通模式零变化：原 0-5 评分分支仍在
+    assert "/^[0-5]$/.test(e.key)" in js
+    assert "setCurrentVideoRating(Number(e.key));" in js
+
+
+def test_culling_intro_skip_injection_contract(homepage_html: str):
+    """MB_CULL_INTRO_SKIP 服务端注入前端；起播在 loadedmetadata 按 Culling 态跳片头。"""
+    js = _extract_main_script(homepage_html)
+    assert "__MB_CULL_INTRO_SKIP__" not in homepage_html, "template placeholder leaked"
+    assert "const MB_CULL_INTRO_SKIP = " in js
+    assert "mbCullingMode && MB_CULL_INTRO_SKIP > 0" in js
+    # 服务端默认 90 秒、0 可禁用、范围钳制
+    assert mb.CULL_INTRO_SKIP_SECONDS == 90
+    monkey = pytest.MonkeyPatch()
+    try:
+        monkey.setenv("MB_CULL_INTRO_SKIP", "0")
+        assert mb._int_env("MB_CULL_INTRO_SKIP", 90, 0, 3600) == 0
+        monkey.setenv("MB_CULL_INTRO_SKIP", "120")
+        assert mb._int_env("MB_CULL_INTRO_SKIP", 90, 0, 3600) == 120
+        monkey.setenv("MB_CULL_INTRO_SKIP", "bogus")
+        assert mb._int_env("MB_CULL_INTRO_SKIP", 90, 0, 3600) == 90
+    finally:
+        monkey.undo()

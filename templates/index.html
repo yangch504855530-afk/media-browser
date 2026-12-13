@@ -224,6 +224,40 @@ header select:focus { outline: none; border-color: var(--accent); }
     font-size: 10px;
     font-family: ui-monospace, monospace;
 }
+/* ===================== 审片模式（Culling） ===================== */
+#mbCullingBtn.active {
+    color: #fff;
+    border-color: #0a84ff;
+    background: rgba(10, 132, 255, 0.22);
+    font-weight: 600;
+}
+.mb-culling-hud {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 340;
+    padding: 5px 14px;
+    background: rgba(10, 132, 255, 0.92);
+    color: #fff;
+    font-size: 12px;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+    pointer-events: none;
+}
+.mb-culling-hud kbd {
+    display: inline-block;
+    padding: 0 4px;
+    margin: 0 1px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.14);
+    font-size: 10px;
+    font-family: ui-monospace, monospace;
+}
+body.mb-culling-active .mb-culling-hud { display: block; }
 .review-reset-all {
     display: inline-block;
     font-size: 12px;
@@ -1627,6 +1661,9 @@ body.batch-open #backToTop.show { bottom: 118px; }
 </head>
 <body>
 <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+<div id="mbCullingHud" class="mb-culling-hud" aria-hidden="true">
+    <kbd>K</kbd>保留 <kbd>D</kbd>回收站 <kbd>U</kbd>待定 <kbd>Z</kbd>撤销 <kbd>1-9</kbd>瞬跳 <kbd>0</kbd>回开头 <kbd>⇧1-5</kbd>评分 <kbd>⌫</kbd>回片头 <kbd>C</kbd>退出
+</div>
 <header id="headerBar">
     <div class="header-row-primary">
         <div class="brand">
@@ -1693,6 +1730,7 @@ body.batch-open #backToTop.show { bottom: 118px; }
         <select id="advRating" onchange="applyAdvancedFilters()" title="按评分筛选"><option value="">所有评分</option><option value="unrated">未评分</option><option value="0">0 星</option><option value="1">1 星</option><option value="2">2 星</option><option value="3">3 星</option><option value="4">4 星</option><option value="5">5 星</option></select>
         <select id="advDirectory" onchange="applyAdvancedFilters()" title="按目录层级筛选"><option value="">所有目录</option></select>
         <span class="folder-nav-hint" title="「视频审阅」页、焦点不在输入框内；画廊打开时切作品；Windows 为 Ctrl+← / Ctrl+→">作品：<kbd>⌘←</kbd> 上一个 · <kbd>⌘→</kbd> 下一个（画廊内切作品；列表内滚卡片）</span>
+        <button type="button" id="mbCullingBtn" title="审片模式：K 保留 · D 移入回收站 · U 待定 · Z 撤销 · 1-9 百分比瞬跳 · 0 回开头 · Shift+1-5 评分 · Backspace 回片头 · C 退出。单手零鼠标极速分拣">审片模式</button>
         <button type="button" id="resetAllReviewTags" class="review-reset-all" title="将所有作品的待审/保留标记清空为「待审」">标记全重置</button>
         <button type="button" id="mbDeleteMarkedBtn" class="mb-trash-btn" title="统一将已标记为待删除的视频移入可恢复回收站，不影响同文件夹其它媒体">移入回收站待删除视频</button>
         <button type="button" id="mbTrashBtn" class="mb-trash-btn" data-empty="1" title="删除操作只会移动文件，可在此恢复到原位置">回收站 <span id="mbTrashCount" class="mb-trash-badge">0</span></button>
@@ -2016,6 +2054,10 @@ const MB_V_THRESHOLD = 100;
 const MB_V_ROW = mbMobile ? 240 : 280;
 const MB_CARD_INITIAL_ITEMS = 10;
 const MB_CARD_EXPAND_STEP = 20;
+// 审片模式（Culling）：起播跳片头秒数（服务端 MB_CULL_INTRO_SKIP 注入，0 = 禁用）
+const MB_CULL_INTRO_SKIP = __MB_CULL_INTRO_SKIP__;
+let mbCullingMode = false;
+let mbCullingUndoStack = [];
 let cardExpandedItems = {};
 let mbVirtual = { active: false, list: [], anchor: 0 };
 let mbLastGalleryWorkId = null;
@@ -4560,6 +4602,8 @@ function renderGallery() {
                 const ti = galleryState.thumbIdx;
                 if (ti !== undefined && ti >= 0 && item.duration) {
                     v.currentTime = item.duration * (ti + 1) / (THUMB_COUNT + 1);
+                } else if (mbCullingMode && MB_CULL_INTRO_SKIP > 0) {
+                    v.currentTime = MB_CULL_INTRO_SKIP;
                 } else {
                     v.currentTime = 0;
                 }
@@ -4714,6 +4758,165 @@ async function quickReviewCurrentWork(tag) {
     await mbPatchReviewVideo(item, patch);
     sortAndRenderAll();
     advanceToNextVideoAfterDecision();
+}
+
+// ===================== 审片模式（Culling Mode）：单手零鼠标极速分拣 =====================
+function mbToggleCullingMode(force) {
+    const next = typeof force === 'boolean' ? force : !mbCullingMode;
+    if (next === mbCullingMode) return;
+    mbCullingMode = next;
+    document.body.classList.toggle('mb-culling-active', mbCullingMode);
+    const btn = document.getElementById('mbCullingBtn');
+    if (btn) btn.classList.toggle('active', mbCullingMode);
+    const hud = document.getElementById('mbCullingHud');
+    if (hud) hud.setAttribute('aria-hidden', mbCullingMode ? 'false' : 'true');
+}
+
+let mbCullingToastTimer = 0;
+function mbCullingToast(msg) {
+    let el = document.getElementById('mbCullingToast');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'mbCullingToast';
+        el.style.cssText = 'position:fixed;bottom:64px;left:50%;transform:translateX(-50%);z-index:341;padding:8px 16px;background:rgba(20,20,20,.94);color:#fff;font-size:13px;border:1px solid #444;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.5);pointer-events:none;transition:opacity .2s;';
+        document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(mbCullingToastTimer);
+    mbCullingToastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1600);
+}
+
+// 数字键 1-9 百分比瞬跳；0 回开头
+function mbCullingPercentSeek(n) {
+    const v = document.getElementById('galleryVideo');
+    if (!v || !v.duration || !isFinite(v.duration)) return;
+    v.currentTime = Math.min(v.duration - 0.05, v.duration * n / 10);
+}
+
+// 预热下一部作品的首个视频（play-ready 端点内部有单转码保护，fire-and-forget）
+function mbCullingPreheatNext() {
+    try {
+        const nav = galleryWorkNavListAndIndex();
+        if (!nav || nav.wi < 0) return;
+        for (let wi = nav.wi + 1; wi < nav.list.length; wi++) {
+            const nw = nav.list[wi];
+            if (!nw || !nw.items || !nw.items.length) continue;
+            const nv = nw.items.find(it => it.type === 'video');
+            if (nv && nv.path) fetch('/api/play-ready?path=' + encodeURIComponent(nv.path)).catch(() => {});
+            return;
+        }
+    } catch (e) { /* 预热失败静默 */ }
+}
+
+// 账本 fail-fast：分拣结果未落盘（PATCH 失败/网络错）时禁止自动翻片
+function mbCullingAdvanceAfter(ok) {
+    if (!ok) return false;
+    const moved = advanceToNextVideoAfterDecision();
+    mbCullingPreheatNext();
+    return moved;
+}
+
+// K = 保留 / U = 待定（跟随 quickReviewCurrentWork 的视频级 rating 语义）
+async function mbCullingVerdict(kind) {
+    const work = allWorks.find(w => w.id === galleryState.workId);
+    const item = work && work.items[galleryState.itemIdx];
+    if (!item || item.type !== 'video') { mbCullingAdvanceAfter(true); return; }
+    const prevEntry = mbGetVideoReviewEntry(item);
+    const prevRating = prevEntry && Number.isInteger(prevEntry.rating) ? prevEntry.rating : null;
+    const patch = kind === 'kept'
+        ? { rating: (Number.isInteger(prevRating) && prevRating >= 1 && prevRating <= 5) ? prevRating : 3 }
+        : { rating: null };
+    const ok = await mbPatchReviewVideo(item, patch);
+    if (!ok) return; // fail-fast：不切下一部（mbPatchReviewVideo 已弹提示）
+    mbCullingUndoStack.push({ kind: 'tag', asset_id: item.asset_id, path: item.path, prev_rating: prevRating });
+    updateGalleryReviewBtn(galleryState.workId);
+    const card = document.querySelector('.work-card[data-id="' + CSS.escape(galleryState.workId) + '"]');
+    if (card) {
+        const strip = card.querySelector('.review-strip');
+        if (strip) strip.outerHTML = buildReviewStripHtml(galleryState.workId, work);
+    }
+    mbCullingAdvanceAfter(true);
+}
+
+// D = 移入可恢复回收站（软删除；只读库/失败时不切下一部）
+async function mbCullingTrash() {
+    const work = allWorks.find(w => w.id === galleryState.workId);
+    if (!work) return;
+    const item = work.items[galleryState.itemIdx];
+    if (!item) return;
+    if (item.type !== 'video') { mbCullingToast('审片模式仅对视频分拣'); return; }
+    const nextWork = work.items.length === 1 ? nextGalleryWorkBeforeRemoval(work.id) : null;
+    releaseGalleryVideoElement();
+    try {
+        const res = await fetch('/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            body: JSON.stringify({ path: item.path, work_path: work.path }),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+            mbCullingToast('移入回收站失败（' + (data.code || '未知') + '）：' + (data.error || ''));
+            return; // fail-fast：不切下一部
+        }
+        mbCullingUndoStack.push({ kind: 'trash', id: data.id, path: item.path, name: item.name, work_id: work.id });
+        work.items.splice(galleryState.itemIdx, 1);
+        if (item.type === 'video') work.video_count--;
+        else work.image_count--;
+        mbRefreshTrashBadge(true);
+        if (!work.items.length) {
+            removeEmptyWorkAndContinue(work, nextWork);
+        } else {
+            if (galleryState.itemIdx >= work.items.length) galleryState.itemIdx = work.items.length - 1;
+            galleryState.thumbIdx = -1;
+            renderGallery();
+        }
+        mbCullingPreheatNext();
+    } catch (e) {
+        mbCullingToast('移入回收站失败：' + (e.message || e));
+    }
+}
+
+// Z = 撤销上一次分拣（评分回滚 或 回收站恢复）
+async function mbCullingUndo() {
+    const entry = mbCullingUndoStack.pop();
+    if (!entry) { mbCullingToast('没有可撤销的分拣'); return; }
+    if (entry.kind === 'tag') {
+        try {
+            const res = await fetch('/api/review-state/video/' + entry.asset_id, {
+                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ rating: entry.prev_rating, path: entry.path || '' }),
+            });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || '恢复失败');
+            if (mbReviewState && mbReviewState.videos) mbReviewState.videos[entry.asset_id] = data.video;
+            mbCullingToast('已撤销评分标记');
+            sortAndRenderAll();
+        } catch (e) {
+            mbCullingToast('撤销失败：' + (e.message || e));
+            mbCullingUndoStack.push(entry);
+        }
+        return;
+    }
+    try {
+        const res = await fetch('/api/recycle/restore', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            body: JSON.stringify({ ids: [entry.id] }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '恢复失败');
+        if ((data.restored_count || 0) > 0) {
+            mbCullingToast('已恢复「' + (entry.name || entry.path) + '」');
+            mbRefreshTrashBadge(true);
+            mbRescanWorksAfterTrashRestore();
+        } else {
+            mbCullingToast('恢复跳过：' + ((data.skipped && data.skipped[0] && data.skipped[0].code) || '未知'));
+        }
+    } catch (e) {
+        mbCullingToast('撤销失败：' + (e.message || e));
+        mbCullingUndoStack.push(entry);
+    }
 }
 
 function removeEmptyWorkAndContinue(work, nextWork) {
@@ -5264,6 +5467,22 @@ document.addEventListener('keydown', (e) => {
 
     // 全局
     if (e.key === 'Escape') { closeModal(); return; }
+    // 审片模式（Culling）专属键位层：普通模式零行为变化
+    if (mbCullingMode) {
+        const cullingTarget = (e.target && e.target.closest) ? e.target : document.activeElement;
+        const inCullingForm = cullingTarget && cullingTarget.closest && cullingTarget.closest('input, textarea, select, [contenteditable="true"]');
+        if (!inCullingForm && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            const lk = String(e.key || '').toLowerCase();
+            if (lk === 'c') { e.preventDefault(); mbToggleCullingMode(false); mbCullingToast('已退出审片模式'); return; }
+            if (/^[0-9]$/.test(e.key)) { e.preventDefault(); mbCullingPercentSeek(Number(e.key)); return; }
+            if (lk === 'k') { e.preventDefault(); mbCullingVerdict('kept'); return; }
+            if (lk === 'd') { e.preventDefault(); mbCullingTrash(); return; }
+            if (lk === 'u') { e.preventDefault(); mbCullingVerdict('pending'); return; }
+            if (lk === 'z') { e.preventDefault(); mbCullingUndo(); return; }
+            if (e.key === 'Backspace') { e.preventDefault(); const cv = document.getElementById('galleryVideo'); if (cv) cv.currentTime = 0; return; }
+            if (e.shiftKey && /^[1-5]$/.test(e.key)) { e.preventDefault(); setCurrentVideoRating(Number(e.key)); return; }
+        }
+    }
     if (!e.metaKey && !e.ctrlKey && !e.altKey && /^[0-5]$/.test(e.key)) {
         e.preventDefault();
         setCurrentVideoRating(Number(e.key));
@@ -5613,6 +5832,11 @@ async function mbApplyCacheDirSwitch() {
     if (mbDrawerReset) mbDrawerReset.addEventListener('click', () => { resetAllReviewTags(); mbCloseMobileDrawer(); });
     const mbContinueBtn = document.getElementById('mbContinueReview');
     if (mbContinueBtn) mbContinueBtn.addEventListener('click', () => { mbContinueReview(); });
+    const mbCullingBtn = document.getElementById('mbCullingBtn');
+    if (mbCullingBtn) mbCullingBtn.addEventListener('click', () => {
+        mbToggleCullingMode();
+        mbCullingToast(mbCullingMode ? '审片模式已开启：K保留 · D回收站 · U待定 · Z撤销 · 1-9瞬跳 · C退出' : '已退出审片模式');
+    });
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') mbLoadReviewState();
     });
