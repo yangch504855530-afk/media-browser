@@ -2,6 +2,8 @@
 import os
 import pytest
 
+import pytest
+
 import media_browser as mb
 
 
