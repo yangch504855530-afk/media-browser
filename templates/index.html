@@ -622,6 +622,108 @@ header select:focus { outline: none; border-color: #0a84ff; }
     background: #000;
     padding: 4px;
 }
+.card-item-ctrl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #0e0e0e;
+    border-top: 1px solid #202020;
+    border-radius: 0 0 4px 4px;
+    font-size: 11px;
+}
+.card-item-ctrl button {
+    background: #1e1e1e;
+    color: #bbb;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.15s ease;
+}
+.card-item-ctrl button:hover {
+    background: #2a2a2a;
+    color: #fff;
+    border-color: #0a84ff;
+}
+.card-item-ctrl .btn-card-expand {
+    color: #0a84ff;
+    border-color: rgba(10, 132, 255, 0.4);
+    background: rgba(10, 132, 255, 0.1);
+    font-weight: 500;
+}
+.card-item-ctrl .btn-card-expand:hover {
+    background: rgba(10, 132, 255, 0.22);
+    border-color: #0a84ff;
+    color: #fff;
+}
+.card-item-ctrl .btn-card-collapse {
+    color: #aaa;
+}
+.card-item-ctrl .btn-card-gallery-all {
+    color: #888;
+}
+.card-item-ctrl .btn-card-gallery-all:hover {
+    color: #fff;
+}
+.image-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+    gap: 4px;
+    background: #0a0a0a;
+    border-radius: 4px;
+    padding: 4px;
+}
+.image-thumb {
+    aspect-ratio: 16 / 10;
+    background: #111;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    border: 1px solid #1c1c1c;
+    transition: transform 0.15s, border-color 0.15s;
+}
+.image-thumb:hover {
+    transform: scale(1.03);
+    border-color: #0a84ff;
+    z-index: 2;
+}
+.image-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    -webkit-user-drag: none;
+    user-select: none;
+}
+.image-thumb .image-name-badge {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 2px 4px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #ddd;
+    font-size: 9px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+.meta-image-link {
+    color: #4da3ff;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.meta-image-link:hover {
+    color: #80bfff;
+}
 .video-row {
     display: flex;
     align-items: stretch;
@@ -631,7 +733,7 @@ header select:focus { outline: none; border-color: #0a84ff; }
     overflow: hidden;
     transition: opacity 0.2s ease;
 }
-.video-row-dim, .image-row.video-row-dim {
+.video-row-dim, .image-row.video-row-dim, .image-thumb.video-row-dim {
     opacity: 0.35;
     filter: grayscale(0.4);
 }
@@ -1495,6 +1597,7 @@ body.batch-open #backToTop.show { bottom: 118px; }
     <input type="text" id="search" placeholder="搜索作品或文件名..." autocomplete="off">
     <select id="sortSelect">
         <option value="name">按名称</option>
+        <option value="images">按图片数</option>
         <option value="files">按文件数</option>
         <option value="size">按大小</option>
         <option value="duration">按时长</option>
@@ -1537,6 +1640,7 @@ body.batch-open #backToTop.show { bottom: 118px; }
         <label for="sortSelectDrawer">排序</label>
         <select id="sortSelectDrawer">
             <option value="name">按名称</option>
+            <option value="images">按图片数</option>
             <option value="files">按文件数</option>
             <option value="size">按大小</option>
             <option value="duration">按时长</option>
@@ -1832,8 +1936,11 @@ const mobileTabbar = document.getElementById('mobileTabbar');
 const cardCtxMenu = document.getElementById('cardCtxMenu');
 
 const MB_LAZY_PLACEHOLDER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
-const MB_V_THRESHOLD = 500;
+const MB_V_THRESHOLD = 100;
 const MB_V_ROW = mbMobile ? 240 : 280;
+const MB_CARD_INITIAL_ITEMS = 10;
+const MB_CARD_EXPAND_STEP = 20;
+let cardExpandedItems = {};
 let mbVirtual = { active: false, list: [], anchor: 0 };
 let mbLastGalleryWorkId = null;
 let mbThumbIO = null;
@@ -3201,6 +3308,7 @@ function sortWorks(list) {
     const copy = [...list];
     switch (sortKey) {
         case 'name': copy.sort((a,b) => a.name.localeCompare(b.name)); break;
+        case 'images': copy.sort((a,b) => (b.image_count || 0) - (a.image_count || 0)); break;
         case 'files': copy.sort((a,b) => (b.video_count+b.image_count) - (a.video_count+a.image_count)); break;
         case 'size': copy.sort((a,b) => b.total_size - a.total_size); break;
         case 'duration': copy.sort((a,b) => b.total_duration - a.total_duration); break;
@@ -3723,15 +3831,38 @@ function createWorkCard(work, virtualIndex) {
     div.appendChild(chk);
 
     let contentHtml = '<div class="work-content">';
-    const isSpecialFilter = filterType !== 'all' && filterType !== 'video' && filterType !== 'image';
+    const isSpecialFilter = filterType !== 'all' && filterType !== 'video';
     const firstMatchIdx = isSpecialFilter ? work.items.findIndex(it => itemMatchesFilter(it, filterType)) : -1;
     const defaultOpenIdx = firstMatchIdx >= 0 ? firstMatchIdx : 0;
 
-    for (let i = 0; i < work.items.length; i++) {
-        const it = work.items[i];
+    let displayList = work.items.map((it, idx) => ({ it, idx }));
+    if (filterType === 'image') {
+        displayList.sort((a, b) => (a.it.type === 'image' ? 0 : 1) - (b.it.type === 'image' ? 0 : 1));
+    }
+
+    const maxDisplay = cardExpandedItems[work.id] || MB_CARD_INITIAL_ITEMS;
+    const totalItems = displayList.length;
+    let renderLimit = totalItems > maxDisplay ? maxDisplay : totalItems;
+    if (isSpecialFilter && firstMatchIdx >= 0) {
+        const matchPosInDisplay = displayList.findIndex(e => itemMatchesFilter(e.it, filterType));
+        if (matchPosInDisplay >= renderLimit) {
+            renderLimit = Math.min(totalItems, matchPosInDisplay + 1);
+        }
+    }
+    const isTruncated = totalItems > renderLimit;
+
+    let inImageStrip = false;
+    for (let i = 0; i < renderLimit; i++) {
+        const entry = displayList[i];
+        const it = entry.it;
+        const origIdx = entry.idx;
         const isMatch = itemMatchesFilter(it, filterType);
         const dimClass = (!isMatch && isSpecialFilter) ? ' video-row-dim' : '';
         if (it.type === 'video') {
+            if (inImageStrip) {
+                contentHtml += `</div>`;
+                inImageStrip = false;
+            }
             const dur = it.duration ? fmtDuration(it.duration) : '';
             contentHtml += `<div class="video-row${dimClass}">`;
             contentHtml += `<div class="video-info">
@@ -3746,7 +3877,7 @@ function createWorkCard(work, virtualIndex) {
                 const lazyAttr = url && !isPh
                     ? ` class="mb-lazy" data-src="${url.replace(/"/g, '&quot;')}" src="${MB_LAZY_PLACEHOLDER}"`
                     : ` src="${url}"`;
-                contentHtml += `<div class="thumb" data-item-idx="${i}" data-thumb-idx="${j}">
+                contentHtml += `<div class="thumb" data-item-idx="${origIdx}" data-thumb-idx="${j}">
                     <img${lazyAttr} alt="" draggable="false" onload="this.classList.add('loaded')" onerror="this.classList.add('loaded'); this.style.opacity='0.3';">
                     <div class="loader"></div>
                     ${isPh ? '<div class="ph-icon">❓</div>' : ''}
@@ -3754,27 +3885,57 @@ function createWorkCard(work, virtualIndex) {
             }
             contentHtml += `</div></div>`;
         } else {
+            if (!inImageStrip) {
+                contentHtml += `<div class="image-strip">`;
+                inImageStrip = true;
+            }
             const url = buildThumbUrl(it.thumb);
             const lazyAttr = url
                 ? ` class="mb-lazy" data-src="${url.replace(/"/g, '&quot;')}" src="${MB_LAZY_PLACEHOLDER}"`
                 : ` src=""`;
-            contentHtml += `<div class="image-row${dimClass}" data-item-idx="${i}">
+            contentHtml += `<div class="image-thumb${dimClass}" data-item-idx="${origIdx}" title="${escapeHtml(it.name)}">
                 <img${lazyAttr} alt="" draggable="false" onload="this.classList.add('loaded')" onerror="this.classList.add('loaded'); this.style.opacity='0.3';">
+                <div class="image-name-badge">${escapeHtml(it.name)}</div>
             </div>`;
         }
+    }
+    if (inImageStrip) {
+        contentHtml += `</div>`;
+        inImageStrip = false;
+    }
+    if (totalItems > MB_CARD_INITIAL_ITEMS) {
+        contentHtml += `<div class="card-item-ctrl">`;
+        if (isTruncated) {
+            contentHtml += `<button type="button" class="btn-card-expand">
+                展开更多 (已显示 ${renderLimit} / 共 ${totalItems} 个) ↓
+            </button>`;
+        } else {
+            contentHtml += `<button type="button" class="btn-card-collapse">
+                收起至前 ${MB_CARD_INITIAL_ITEMS} 个 ↑
+            </button>`;
+        }
+        contentHtml += `<button type="button" class="btn-card-gallery-all">
+            画廊全屏浏览全部 ▶
+        </button>`;
+        contentHtml += `</div>`;
     }
     contentHtml += '</div>';
 
     const title = escapeHtml(work.name);
     const durText = work.main_duration ? `⏱ ${fmtDuration(work.main_duration)} · ` : '';
     const invalidText = work.invalid_count ? ` · 疑似无效 ${work.invalid_count}` : '';
-    const meta = `${durText}${work.video_count}视频 · ${work.image_count}图片 · ${fmtSize(work.total_size)}${invalidText}`;
+    const firstImgIdx = work.items.findIndex(it => it.type === 'image');
+    let imgBadge = `${work.image_count}图片`;
+    if (work.image_count > 0 && firstImgIdx >= 0) {
+        imgBadge = `<span class="meta-image-link" data-item-idx="${firstImgIdx}" title="点击立即查看图片">${work.image_count}图片</span>`;
+    }
+    const meta = `${durText}${work.video_count}视频 · ${imgBadge} · ${fmtSize(work.total_size)}${invalidText}`;
 
     const info = document.createElement('div');
     info.className = 'info';
     const reviewTop = buildReviewStripHtml(work.id, work);
     info.innerHTML = reviewTop + `<div class="title-row">
-        <div class="title" title="${title}" onclick="event.stopPropagation(); openGallery(${JSON.stringify(work.id)}, ${defaultOpenIdx}, -1)">${title}</div>
+        <div class="title" title="${title}">${title}</div>
     </div>
     <div class="meta">${meta}</div>`;
 
@@ -3782,6 +3943,41 @@ function createWorkCard(work, virtualIndex) {
     wrap.innerHTML = contentHtml;
     while (wrap.firstChild) div.appendChild(wrap.firstChild);
     div.appendChild(info);
+
+    const titleEl = div.querySelector('.title');
+    if (titleEl) {
+        titleEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openGallery(work.id, defaultOpenIdx, -1);
+        });
+    }
+
+    div.querySelectorAll('.meta-image-link').forEach((el) => {
+        el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = parseInt(el.getAttribute('data-item-idx'), 10);
+            if (!Number.isNaN(idx)) openGallery(work.id, idx, -1, { forceItemIdx: true });
+        });
+    });
+
+    div.querySelectorAll('.btn-card-expand').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            mbExpandCard(work.id, e);
+        });
+    });
+    div.querySelectorAll('.btn-card-collapse').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            mbCollapseCard(work.id, e);
+        });
+    });
+    div.querySelectorAll('.btn-card-gallery-all').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openGallery(work.id, 0, -1);
+        });
+    });
 
     div.querySelectorAll('.thumb-strip .thumb').forEach((el) => {
         el.addEventListener('click', (e) => {
@@ -3792,7 +3988,7 @@ function createWorkCard(work, virtualIndex) {
             openGallery(work.id, ii, jj);
         });
     });
-    div.querySelectorAll('.image-row').forEach((el) => {
+    div.querySelectorAll('.image-row, .image-thumb').forEach((el) => {
         el.addEventListener('click', (e) => {
             e.stopPropagation();
             const ii = parseInt(el.getAttribute('data-item-idx'), 10);
@@ -3802,12 +3998,36 @@ function createWorkCard(work, virtualIndex) {
     });
 
     div.addEventListener('click', (e) => {
-        if (e.target.closest('.chk') || e.target.closest('.title') || e.target.closest('.thumb') || e.target.closest('.image-row') || e.target.closest('.review-strip')) return;
+        if (e.target.closest('.chk') || e.target.closest('.title') || e.target.closest('.thumb') || e.target.closest('.image-row') || e.target.closest('.image-thumb') || e.target.closest('.meta-image-link') || e.target.closest('.review-strip') || e.target.closest('.card-item-ctrl')) return;
         openGallery(work.id, defaultOpenIdx, -1);
     });
 
     attachCardLongPress(div, work);
     return div;
+}
+
+function mbExpandCard(workId, ev) {
+    if (ev) ev.stopPropagation();
+    const cur = cardExpandedItems[workId] || MB_CARD_INITIAL_ITEMS;
+    cardExpandedItems[workId] = cur + MB_CARD_EXPAND_STEP;
+    mbRerenderSingleCard(workId);
+}
+
+function mbCollapseCard(workId, ev) {
+    if (ev) ev.stopPropagation();
+    delete cardExpandedItems[workId];
+    mbRerenderSingleCard(workId);
+}
+
+function mbRerenderSingleCard(workId) {
+    const oldCard = container.querySelector('.work-card[data-id="' + workId + '"]');
+    if (!oldCard) return;
+    const work = allWorks.find(w => w.id === workId);
+    if (!work) return;
+    const vi = oldCard.dataset.vi !== undefined ? parseInt(oldCard.dataset.vi, 10) : undefined;
+    const newCard = createWorkCard(work, vi);
+    oldCard.replaceWith(newCard);
+    mbRefreshLazyThumbs(newCard);
 }
 
 function getFilteredSortedWorks() {
@@ -4058,21 +4278,36 @@ function scrollToTop() {
 }
 
 function appendWorks(works) {
-    let added = false;
+    let newItems = [];
     for (const w of works) {
         if (allWorks.find(x => x.id === w.id)) continue;
         allWorks.push(w);
-        added = true;
+        newItems.push(w);
     }
-    if (added) sortAndRenderAll();
+    if (newItems.length === 0) return;
+
+    const isDefaultFilter = (!searchInput.value.trim()) && filterType === 'all' && sortKey === 'name';
+    if (!mbVirtual.active && isDefaultFilter && displayedIds.size > 0) {
+        for (const w of newItems) {
+            displayedIds.add(w.id);
+            container.appendChild(createWorkCard(w));
+        }
+        renderOffset += newItems.length;
+        mbRefreshLazyThumbs(container);
+        statusEl.textContent = mbBuildWorksStatusText(allWorks.length, false);
+        mbSyncMobileStatusText();
+    } else {
+        sortAndRenderAll();
+    }
 }
 
 async function poll() {
     const myGen = pollGen;
+    let data = null;
     try {
         const res = await fetch('/api/progress?since=' + since);
         if (myGen !== pollGen) return;
-        const data = await res.json();
+        data = await res.json();
         if (myGen !== pollGen) return;
         since = data.next_since;
         scanIdle = !!data.idle;
@@ -4144,7 +4379,7 @@ function openGallery(workId, itemIdx, thumbIdx, opts) {
     mbLastGalleryWorkId = workId;
     let resolvedIdx = itemIdx;
     if (!(opts && opts.forceItemIdx) && itemIdx === 0 && (thumbIdx === -1 || thumbIdx === undefined)) {
-        if (filterType !== 'all' && filterType !== 'video' && filterType !== 'image') {
+        if (filterType !== 'all' && filterType !== 'video') {
             const firstMatch = work.items.findIndex(it => itemMatchesFilter(it, filterType));
             if (firstMatch >= 0) {
                 resolvedIdx = firstMatch;
@@ -4313,7 +4548,7 @@ function renderSidebar(fileList, work, currentItem) {
         const it = slice[i];
         const active = globalIdx === galleryState.itemIdx ? 'active' : '';
         const isMatch = itemMatchesFilter(it, filterType);
-        const matchClass = (!isMatch && filterType !== 'all' && filterType !== 'video' && filterType !== 'image') ? ' not-filter-match' : '';
+        const matchClass = (!isMatch && filterType !== 'all' && filterType !== 'video') ? ' not-filter-match' : '';
         const thumbUrl = it.thumb ? buildThumbUrl(it.thumb) : '';
         const dur2 = it.duration ? fmtDuration(it.duration) : (it.type === 'video' ? '' : '图片');
         const onclk = `jumpToItem(${globalIdx})`;
@@ -4410,7 +4645,18 @@ function openAdjacentWorkFromGallery(dir) {
     if (dir > 0) {
         openGallery(target.id, 0, -1);
     } else {
-        openGallery(target.id, target.items.length - 1, -1);
+        if (filterType !== 'all' && filterType !== 'video') {
+            let lastMatch = -1;
+            for (let k = target.items.length - 1; k >= 0; k--) {
+                if (itemMatchesFilter(target.items[k], filterType)) {
+                    lastMatch = k;
+                    break;
+                }
+            }
+            openGallery(target.id, lastMatch >= 0 ? lastMatch : target.items.length - 1, -1, {forceItemIdx: true});
+        } else {
+            openGallery(target.id, target.items.length - 1, -1);
+        }
     }
     ensureWorkCardInDomAndScroll(target.id);
 }
@@ -4448,6 +4694,24 @@ function navigate(dir) {
     if (!work) return;
     if (imageGridMode) {
         navigateImageGrid(work, dir);
+        return;
+    }
+    if (filterType !== 'all' && filterType !== 'video') {
+        let cur = galleryState.itemIdx + dir;
+        while (cur >= 0 && cur < work.items.length) {
+            if (itemMatchesFilter(work.items[cur], filterType)) {
+                galleryState.itemIdx = cur;
+                galleryState.thumbIdx = -1;
+                renderGallery();
+                return;
+            }
+            cur += dir;
+        }
+        if (dir > 0) {
+            openAdjacentWorkFromGallery(1);
+        } else {
+            openAdjacentWorkFromGallery(-1);
+        }
         return;
     }
     const newIdx = galleryState.itemIdx + dir;
